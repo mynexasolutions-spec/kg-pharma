@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-serif: var(--font-lora), Georgia, serif;
+}
+
+@theme {
+  --color-pine: #024f3a;
+  --color-pine-deep: #013c2c;
+  --color-leaf: #087f57;
+  --color-mint: #f0fef3;
+  --color-mist: #f7f9fa;
+  --color-cream: #fff9e9;
+  --color-amber: #f59e0b;
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+  scroll-padding-top: 6.5rem;
+}
+
+body {
+  background: #fff;
+  color: var(--color-pine);
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--focus, var(--color-leaf));
+    outline-offset: 3px;
+  }
+}
+
+/* White focus rings on the dark green panels */
+.on-pine {
+  --focus: #fff;
+}
+
+/* Cart drawer: a native dialog, so focus trapping and Escape come for free. */
+.drawer {
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), overlay 0.3s allow-discrete, display 0.3s allow-discrete;
+}
+.drawer[open] {
+  transform: none;
+}
+@starting-style {
+  .drawer[open] {
+    transform: translateX(100%);
+  }
+}
+.drawer::backdrop {
+  background: rgb(1 40 30 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* The browser's clear button is dark blue; turn it white for the green header. */
+.on-pine input[type="search"]::-webkit-search-cancel-button {
+  filter: brightness(0) invert(1);
+}
+
+/* Browsers tint saved details blue; keep our own white fields. */
+.field:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-pine);
+  box-shadow: inset 0 0 0 100px #fff;
+}
+
+.drawer-left {
+  transform: translateX(-100%);
+}
+@starting-style {
+  .drawer-left[open] {
+    transform: translateX(-100%);
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Only flag a field once the shopper has tried to fill it in. */
+.field:user-invalid {
+  border-color: #b42318;
+}

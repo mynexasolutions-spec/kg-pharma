@@ -1,0 +1,756 @@
+{
+  "categories": [
+    {
+      "slug": "vitamins",
+      "name": "Vitamins",
+      "tagline": "Daily nutrition",
+      "image": "@category-vitamins",
+      "position": 0
+    },
+    {
+      "slug": "personal-care",
+      "name": "Personal Care",
+      "tagline": "Your daily essentials",
+      "image": "@category-personal-care",
+      "position": 1
+    },
+    {
+      "slug": "baby-care",
+      "name": "Baby Care",
+      "tagline": "Gentle & safe",
+      "image": "@category-baby-care",
+      "position": 2
+    },
+    {
+      "slug": "supplements",
+      "name": "Supplements",
+      "tagline": "Performance & recovery",
+      "image": "@category-supplements",
+      "position": 3
+    },
+    {
+      "slug": "skin-health",
+      "name": "Skin Health",
+      "tagline": "Natural glow",
+      "image": "@category-skin-health",
+      "position": 4
+    },
+    {
+      "slug": "fitness",
+      "name": "Fitness",
+      "tagline": "Active lifestyle",
+      "image": "@category-fitness",
+      "position": 5
+    },
+    {
+      "slug": "bundles",
+      "name": "Bundles",
+      "tagline": "Save up to 35%",
+      "image": "@product-bundle-glow",
+      "position": 6
+    }
+  ],
+  "products": [
+    {
+      "slug": "multi-vitamin",
+      "name": "Daily Multi-Vitamin Complex",
+      "category": "vitamins",
+      "price": 1749,
+      "was": 2186,
+      "stock": 50,
+      "flash": true,
+      "tabs": [
+        "Trending Now",
+        "Staff Picks",
+        "Top Rated"
+      ],
+      "about": "A once-a-day tablet that covers the everyday vitamins, with K2 included.",
+      "size": "120 tablets",
+      "directions": "Take one with water after a meal, or as your pharmacist advises.",
+      "points": [
+        "Four month supply",
+        "Small, easy to swallow tablets",
+        "No added sugar"
+      ],
+      "images": [
+        "@product-multi-vitamin"
+      ],
+      "rating_avg": 4.8,
+      "position": 0
+    },
+    {
+      "slug": "omega-3",
+      "name": "Omega-3 Fish Oil Premium",
+      "category": "supplements",
+      "price": 2240,
+      "was": 2800,
+      "stock": 50,
+      "flash": true,
+      "tabs": [
+        "Trending Now",
+        "New Arrivals",
+        "Top Rated"
+      ],
+      "about": "Purified fish oil in a softgel with no strong aftertaste.",
+      "size": "90 softgels, 1000 mg each",
+      "directions": "Take one softgel twice a day with food.",
+      "points": [
+        "1000 mg fish oil per softgel",
+        "Contains EPA and DHA",
+        "Contains fish"
+      ],
+      "images": [
+        "@product-omega-3"
+      ],
+      "rating_avg": 4.9,
+      "position": 1
+    },
+    {
+      "slug": "probiotic",
+      "name": "Probiotic Gut Health Plus",
+      "category": "supplements",
+      "price": 2099,
+      "was": 2624,
+      "stock": 50,
+      "flash": true,
+      "tabs": [
+        "Staff Picks",
+        "New Arrivals"
+      ],
+      "about": "Live cultures with added fibre in a capsule you can take at any time of day.",
+      "size": "120 capsules",
+      "directions": "Take one capsule a day with breakfast.",
+      "points": [
+        "Multi-strain formula",
+        "No refrigeration needed",
+        "Suitable for vegetarians"
+      ],
+      "images": [
+        "@product-probiotic"
+      ],
+      "rating_avg": 4.8,
+      "position": 2
+    },
+    {
+      "slug": "collagen-blend",
+      "name": "Collagen Beauty Blend",
+      "category": "fitness",
+      "price": 2660,
+      "was": 3325,
+      "stock": 50,
+      "flash": true,
+      "tabs": [
+        "Trending Now",
+        "Staff Picks"
+      ],
+      "about": "Hydrolysed collagen with vitamin C in capsule form, for people who would rather skip the powder.",
+      "size": "90 capsules",
+      "directions": "Take three capsules a day with water.",
+      "points": [
+        "One month supply",
+        "Includes vitamin C",
+        "Unflavoured"
+      ],
+      "images": [
+        "@product-collagen-blend"
+      ],
+      "rating_avg": 4.8,
+      "position": 3
+    },
+    {
+      "slug": "collagen-7",
+      "name": "Collagen Type 7 Complex",
+      "category": "supplements",
+      "price": 1749,
+      "was": 2186,
+      "stock": 50,
+      "flash": false,
+      "tabs": [
+        "Top Rated",
+        "Trending Now"
+      ],
+      "about": "A focused collagen capsule with a short ingredient list.",
+      "size": "60 capsules",
+      "directions": "Take two capsules a day with water.",
+      "points": [
+        "One month supply",
+        "Short ingredient list",
+        "Unflavoured"
+      ],
+      "images": [
+        "@product-collagen-7"
+      ],
+      "rating_avg": 4.8,
+      "position": 4
+    },
+    {
+      "slug": "omega-cardio",
+      "name": "Omega-3 Cardio Support",
+      "category": "supplements",
+      "price": 2240,
+      "was": 2800,
+      "stock": 50,
+      "flash": false,
+      "tabs": [
+        "Top Rated",
+        "Staff Picks"
+      ],
+      "about": "A higher strength omega-3 softgel for a simple one-a-day routine.",
+      "size": "60 softgels",
+      "directions": "Take one softgel a day with your main meal.",
+      "points": [
+        "One a day",
+        "Contains EPA and DHA",
+        "Contains fish"
+      ],
+      "images": [
+        "@product-omega-cardio"
+      ],
+      "rating_avg": 4.9,
+      "position": 5
+    },
+    {
+      "slug": "sunscreen",
+      "name": "UltraLite Fluid Sunscreen",
+      "category": "skin-health",
+      "price": 2099,
+      "was": 2624,
+      "stock": 50,
+      "flash": true,
+      "tabs": [
+        "Top Rated",
+        "New Arrivals",
+        "Trending Now"
+      ],
+      "about": "A light, fluid SPF 50 that sinks in quickly and sits well under make-up.",
+      "size": "50 ml",
+      "directions": "Apply generously 15 minutes before sun. Reapply every two hours and after swimming.",
+      "points": [
+        "SPF 50",
+        "Fluid, non-greasy texture",
+        "Fragrance free"
+      ],
+      "images": [
+        "@product-sunscreen"
+      ],
+      "rating_avg": 4.9,
+      "position": 6
+    },
+    {
+      "slug": "fertility",
+      "name": "Advanced Fertility Support for Women",
+      "category": "supplements",
+      "price": 2660,
+      "was": 3325,
+      "stock": 50,
+      "flash": false,
+      "tabs": [
+        "Top Rated",
+        "Staff Picks"
+      ],
+      "about": "A daily capsule with folic acid and minerals for women who are planning ahead.",
+      "size": "90 capsules",
+      "directions": "Take three capsules a day with food. Speak to your doctor first.",
+      "points": [
+        "Includes folic acid",
+        "One month supply",
+        "Suitable for vegetarians"
+      ],
+      "images": [
+        "@product-fertility"
+      ],
+      "rating_avg": 4.8,
+      "position": 7
+    },
+    {
+      "slug": "allergy",
+      "name": "Allergy Relief 24 Hour Tablets 365",
+      "category": "personal-care",
+      "price": 1749,
+      "was": 2186,
+      "stock": 50,
+      "flash": false,
+      "tabs": [
+        "Top Rated",
+        "New Arrivals"
+      ],
+      "about": "A one-a-day tablet for common allergy symptoms, in a value pack that lasts the year.",
+      "size": "365 tablets",
+      "directions": "Follow the dose on the pack. Do not take more than one tablet in 24 hours.",
+      "points": [
+        "One tablet per day",
+        "Year-long value pack",
+        "Read the leaflet before use"
+      ],
+      "images": [
+        "@product-allergy"
+      ],
+      "rating_avg": 4.8,
+      "position": 8
+    },
+    {
+      "slug": "whey",
+      "name": "Whey Isolate Protein",
+      "category": "fitness",
+      "price": 2240,
+      "was": 2800,
+      "stock": 50,
+      "flash": false,
+      "tabs": [
+        "Top Rated",
+        "Trending Now"
+      ],
+      "about": "Chocolate whey isolate that mixes smoothly in a shaker.",
+      "size": "1 kg",
+      "directions": "Mix one scoop with 250 ml of cold water or milk and shake well.",
+      "points": [
+        "Chocolate flavour",
+        "Scoop included",
+        "Contains milk"
+      ],
+      "images": [
+        "@product-whey"
+      ],
+      "rating_avg": 4.9,
+      "position": 9
+    },
+    {
+      "slug": "vitamin-c",
+      "name": "Vitamin C 1000 mg",
+      "category": "vitamins",
+      "price": 2099,
+      "was": 2624,
+      "stock": 50,
+      "flash": false,
+      "tabs": [
+        "Top Rated",
+        "New Arrivals",
+        "Trending Now"
+      ],
+      "about": "A straightforward 1000 mg vitamin C tablet.",
+      "size": "100 tablets, 1000 mg each",
+      "directions": "Take one with water after a meal, or as your pharmacist advises.",
+      "points": [
+        "1000 mg per tablet",
+        "Over three months' supply",
+        "No artificial colours"
+      ],
+      "images": [
+        "@product-vitamin-c"
+      ],
+      "rating_avg": 4.8,
+      "position": 10
+    },
+    {
+      "slug": "plant-protein",
+      "name": "Plant Protein Powder",
+      "category": "fitness",
+      "price": 2660,
+      "was": 3325,
+      "stock": 50,
+      "flash": false,
+      "tabs": [
+        "Top Rated",
+        "Staff Picks"
+      ],
+      "about": "A dairy-free protein powder for shakes, porridge and baking.",
+      "size": "450 g",
+      "directions": "Mix one scoop with 250 ml of cold water or milk and shake well.",
+      "points": [
+        "Dairy free",
+        "Suitable for vegans",
+        "Unsweetened"
+      ],
+      "images": [
+        "@product-plant-protein"
+      ],
+      "rating_avg": 4.8,
+      "position": 11
+    },
+    {
+      "slug": "olive-wash",
+      "name": "Olive Leaf Body Wash",
+      "category": "personal-care",
+      "price": 1280,
+      "was": 1600,
+      "stock": 50,
+      "flash": false,
+      "tabs": [
+        "New Arrivals",
+        "Trending Now"
+      ],
+      "about": "A gentle body wash with olive leaf extract for everyday use.",
+      "size": "500 ml pump bottle",
+      "directions": "Work into a lather on wet skin and rinse well.",
+      "points": [
+        "Large pump bottle",
+        "Suits daily use",
+        "For external use only"
+      ],
+      "images": [
+        "@product-olive-wash"
+      ],
+      "rating_avg": 4.7,
+      "position": 12
+    },
+    {
+      "slug": "diapers",
+      "name": "Soft Dry Diapers Size 2",
+      "category": "baby-care",
+      "price": 1920,
+      "was": 2400,
+      "stock": 50,
+      "flash": false,
+      "tabs": [
+        "Trending Now",
+        "Staff Picks"
+      ],
+      "about": "Soft, absorbent diapers with a stretchy waist that stays put.",
+      "size": "48 diapers, size 2",
+      "directions": "Change regularly and dispose of used diapers in a bin.",
+      "points": [
+        "Size 2",
+        "Stretch waistband",
+        "Soft inner layer"
+      ],
+      "images": [
+        "@product-diapers"
+      ],
+      "rating_avg": 4.9,
+      "position": 13
+    },
+    {
+      "slug": "glow-oil",
+      "name": "Amber Glow Face Oil",
+      "category": "skin-health",
+      "price": 2360,
+      "was": 2950,
+      "stock": 50,
+      "flash": false,
+      "tabs": [
+        "New Arrivals",
+        "Staff Picks"
+      ],
+      "about": "A lightweight face oil in an amber glass dropper bottle.",
+      "size": "30 ml dropper bottle",
+      "directions": "Press two or three drops into clean, damp skin. Patch test first.",
+      "points": [
+        "Amber glass bottle",
+        "A few drops go a long way",
+        "For external use only"
+      ],
+      "images": [
+        "@product-glow-oil"
+      ],
+      "rating_avg": 4.8,
+      "position": 14
+    },
+    {
+      "slug": "gummies",
+      "name": "Kids Multi-Vitamin Gummies",
+      "category": "baby-care",
+      "price": 1520,
+      "was": 1900,
+      "stock": 50,
+      "flash": false,
+      "tabs": [
+        "New Arrivals",
+        "Trending Now",
+        "Staff Picks"
+      ],
+      "about": "Orange-flavoured multi-vitamin gummies that children look forward to.",
+      "size": "60 gummies",
+      "directions": "Children over four: chew one gummy a day. Supervise young children.",
+      "points": [
+        "Orange flavour",
+        "Two month supply",
+        "Keep out of reach of children"
+      ],
+      "images": [
+        "@product-gummies"
+      ],
+      "rating_avg": 4.7,
+      "position": 15
+    },
+    {
+      "slug": "bundle-glow",
+      "name": "Everyday Glow Bundle",
+      "category": "bundles",
+      "price": 4680,
+      "was": 7200,
+      "stock": 50,
+      "flash": false,
+      "tabs": [
+        "New Arrivals",
+        "Staff Picks"
+      ],
+      "about": "Five full-size skin and body care products, boxed together for less than buying them one by one.",
+      "size": "5 products",
+      "directions": "See each product for directions.",
+      "points": [
+        "Five full-size products",
+        "35% less than buying separately",
+        "Arrives gift boxed"
+      ],
+      "images": [
+        "@product-bundle-glow"
+      ],
+      "rating_avg": 4.9,
+      "position": 16
+    },
+    {
+      "slug": "bundle-immunity",
+      "name": "Family Immunity Bundle",
+      "category": "bundles",
+      "price": 3965,
+      "was": 6100,
+      "stock": 50,
+      "flash": false,
+      "tabs": [
+        "New Arrivals"
+      ],
+      "about": "Everyday vitamins for the whole household in a single box.",
+      "size": "5 products",
+      "directions": "See each product for directions.",
+      "points": [
+        "Five full-size products",
+        "35% less than buying separately",
+        "Covers adults and children"
+      ],
+      "images": [
+        "@product-bundle-immunity"
+      ],
+      "rating_avg": 4.8,
+      "position": 17
+    }
+  ],
+  "brands": [
+    {
+      "name": "Garden & Root",
+      "image": "@brand-garden-root",
+      "position": 0
+    },
+    {
+      "name": "Orbea",
+      "image": "@brand-orbea",
+      "position": 1
+    },
+    {
+      "name": "Capsona",
+      "image": "@brand-capsona",
+      "position": 2
+    },
+    {
+      "name": "Kindly Care",
+      "image": "@brand-kindly-care",
+      "position": 3
+    },
+    {
+      "name": "Vidara Wellness",
+      "image": "@brand-vidara-wellness",
+      "position": 4
+    },
+    {
+      "name": "Luupa",
+      "image": "@brand-luupa",
+      "position": 5
+    },
+    {
+      "name": "Pharmly Plus",
+      "image": "@brand-pharmly-plus",
+      "position": 6
+    }
+  ],
+  "testimonials": [
+    {
+      "quote": "Ordered at noon and my vitamins were at the door the next morning. Sealed, in date, exactly what I asked for.",
+      "name": "Nadia R.",
+      "detail": "Orders vitamins monthly",
+      "position": 0
+    },
+    {
+      "quote": "The pharmacist called me back about a clash with my allergy tablets. I have never had that from an online shop.",
+      "name": "Tom H.",
+      "detail": "Customer since 2023",
+      "position": 1
+    },
+    {
+      "quote": "Diapers, sunscreen and my protein in one box. It saves me three separate trips every month.",
+      "name": "Farah K.",
+      "detail": "Mother of two",
+      "position": 2
+    },
+    {
+      "quote": "Checkout took about a minute and I paid in cash at the door. My father now orders for himself.",
+      "name": "Imran S.",
+      "detail": "Orders for his parents",
+      "position": 3
+    },
+    {
+      "quote": "I asked on WhatsApp which sunscreen suited dry skin and got a proper answer, not a sales pitch.",
+      "name": "Priya D.",
+      "detail": "Shops skin health",
+      "position": 4
+    },
+    {
+      "quote": "One bottle arrived with a cracked lid. I sent a photo and a new one came two days later.",
+      "name": "Karim A.",
+      "detail": "Outside Dhaka",
+      "position": 5
+    },
+    {
+      "quote": "The bundle worked out much cheaper than buying each thing on its own, and it was packed beautifully.",
+      "name": "Lina M.",
+      "detail": "Bought the glow bundle",
+      "position": 6
+    },
+    {
+      "quote": "Expiry dates are always more than a year away. I check every time, and I have stopped worrying.",
+      "name": "Rafiq U.",
+      "detail": "Regular customer",
+      "position": 7
+    },
+    {
+      "quote": "Clear prices, clear directions and no pushy pop-ups. It is the easiest pharmacy site I have used.",
+      "name": "Sadia N.",
+      "detail": "Shops baby care",
+      "position": 8
+    }
+  ],
+  "faqs": [
+    {
+      "topic": "Orders",
+      "question": "How do I place an order?",
+      "answer": "Add what you need to your cart, go to checkout, and enter your delivery details. You do not need an account.",
+      "position": 0
+    },
+    {
+      "topic": "Orders",
+      "question": "Can I change or cancel an order?",
+      "answer": "Yes, until it has left the pharmacy. Call or message us with your order number and we will sort it out.",
+      "position": 1
+    },
+    {
+      "topic": "Orders",
+      "question": "How do I track my order?",
+      "answer": "Open Track Order and enter your order number with the phone number you used at checkout.",
+      "position": 2
+    },
+    {
+      "topic": "Delivery and payment",
+      "question": "How much is delivery?",
+      "answer": "Delivery is $4.99. It is free when your items come to more than $50.",
+      "position": 3
+    },
+    {
+      "topic": "Delivery and payment",
+      "question": "How long does delivery take?",
+      "answer": "Usually one to three days inside Dhaka and three to five days elsewhere.",
+      "position": 4
+    },
+    {
+      "topic": "Delivery and payment",
+      "question": "How can I pay?",
+      "answer": "You can pay in cash when your order arrives.",
+      "position": 5
+    },
+    {
+      "topic": "Delivery and payment",
+      "question": "How does the welcome offer work?",
+      "answer": "Use WELCOME25 for 25% off your first order. It can be applied once, in the cart.",
+      "position": 6
+    },
+    {
+      "topic": "Products",
+      "question": "Do you sell prescription medicines?",
+      "answer": "Not through this website. For prescription medicines, please call us and speak to a pharmacist.",
+      "position": 7
+    },
+    {
+      "topic": "Products",
+      "question": "Can I ask a pharmacist before I buy?",
+      "answer": "Please do, especially if you take other medicines, are pregnant, or are buying for a child.",
+      "position": 8
+    }
+  ],
+  "pages": [
+    {
+      "slug": "shipping-returns",
+      "title": "Shipping and Returns",
+      "intro": "What delivery costs, when it arrives, and what to do if something is not right.",
+      "body": "## Delivery cost\nDelivery is $4.99 per order, and free when your items come to more than $50 before discounts.\n\n## Delivery times\nOrders usually arrive in one to three days inside Dhaka and three to five days elsewhere. We will call if there is a delay.\n\n## Returns\nYou can return unopened items in their original packaging within seven days of delivery.\n\nFor safety, we cannot take back opened medicines, supplements or personal care products unless they are faulty.\n\n## Damaged or wrong items\nTell us within 48 hours of delivery with your order number and a photo. We will replace the item or refund you in full.",
+      "image": null,
+      "position": 0
+    },
+    {
+      "slug": "privacy",
+      "title": "Privacy Policy",
+      "intro": "What we collect, why we need it, and the choices you have.",
+      "body": "## What we collect\nYour name, phone number, email and delivery address when you place an order, and the products you buy.\n\n## How we use it\nTo prepare and deliver your order, answer your questions, and keep the records the law requires. We do not sell your details.\n\n## What stays in your browser\nYour cart, wishlist, chosen city and recent orders are saved in this browser so they are there when you come back. Clearing your browser data removes them.\n\n## Your choices\nYou can ask to see, correct or delete the details we hold by writing to hello@example.com.",
+      "image": null,
+      "position": 1
+    },
+    {
+      "slug": "terms",
+      "title": "Terms and Conditions",
+      "intro": "The basics of buying from us.",
+      "body": "## Orders\nYour order is confirmed once we have checked stock. If something is unavailable, we will contact you before sending the rest.\n\n## Prices\nPrices are shown in US dollars. If we list a price by mistake, we will tell you before we process the order.\n\n## Health information\nProduct information on this site is general and does not replace advice from a doctor or pharmacist. Always read the label.\n\n## Offers\nWELCOME25 gives 25% off a first order and cannot be exchanged for cash.",
+      "image": null,
+      "position": 2
+    },
+    {
+      "slug": "about",
+      "title": "About KG Pharma",
+      "intro": "A neighbourhood pharmacy, delivered to your door.",
+      "image": "@pharmacist",
+      "position": 3,
+      "body": "Picking up vitamins, baby care or sunscreen should not take an afternoon. KG Pharma brings trusted everyday essentials together in one place and sends them straight to you.\n\n## Genuine products\nWe buy from manufacturers and authorised distributors, and check seals and expiry dates before anything leaves the shelf.\n\n## Honest advice\nIf you do not need a product, we will say so. Ask us before you buy and we will help you compare.\n\n## Careful delivery\nOrders are packed so that glass, liquids and tablets arrive the way they left us."
+    }
+  ],
+  "promo_codes": [
+    {
+      "code": "WELCOME25",
+      "percent": 25,
+      "first_order_only": true
+    }
+  ],
+  "settings": {
+    "phone": "+12025550100",
+    "whatsapp": "+12025550100",
+    "whatsapp_message": "Hello KG Pharma, I have a question about an order.",
+    "email": "hello@example.com",
+    "address": "Your street address, Dhaka",
+    "hours": "Every day, 9 am to 10 pm",
+    "cities": [
+      "Dhaka",
+      "Chattogram",
+      "Sylhet",
+      "Khulna"
+    ],
+    "shipping_fee": 499,
+    "free_over": 5000,
+    "announcement": "New customers save 25% + Free shipping over $50 | Use code: WELCOME25",
+    "hero_title": "Premium Health Essentials at your Doorstep",
+    "hero_text": "Feel your best, every single day. From trusted vitamins to personal care, we've got your wellness covered.",
+    "hero_button": "Shop Wellness",
+    "hero_image": "@hero",
+    "stat_value": 98,
+    "stat_text": "Customer satisfaction rating across all orders",
+    "stat_images": [
+      "@customer-1",
+      "@customer-2",
+      "@customer-3"
+    ],
+    "bundle_percent": 35,
+    "bundle_text": "Build your perfect wellness routine with expertly paired products at unbeatable prices.",
+    "bundle_image": "@product-bundle-glow",
+    "offer_percent": 25,
+    "offer_text": "Your first order plus free shipping on purchases",
+    "offer_note": "over $50",
+    "offer_code": "WELCOME25",
+    "offer_image": "@first-order",
+    "reviews_title": "Trusted by 50,000+ families",
+    "reviews_text": "Stories from customers who value genuine products, quick delivery, and friendly support",
+    "disclaimer": "Always read the label and follow the directions for use. Ask a pharmacist or doctor before starting a new supplement."
+  }
+}

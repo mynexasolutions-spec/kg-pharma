@@ -1,0 +1,47 @@
+"use client";
+
+import { clearSampleRatings, setAdmin, setMessage, setOrderPaid, setOrderStatus, setReview } from "@/lib/actions/admin";
+import { orderStatuses, statusLabels, type OrderStatus } from "@/lib/types";
+import { button } from "@/lib/ui";
+import { ActionButton } from "./action-button";
+
+const small = `${button.outline} h-9 px-4`;
+const danger = "h-9 rounded-full px-3 text-sm font-semibold text-[#8c1d13] hover:bg-[#fdecea]";
+
+export function OrderActions({ id, status, paid }: { id: string; status: OrderStatus; paid: boolean }) {
+  const steps = orderStatuses.filter((s) => s !== "cancelled");
+  const next = steps[steps.indexOf(status as (typeof steps)[number]) + 1];
+  if (status === "cancelled") return <p>This order is cancelled and its items are back in stock.{paid && " It was paid, so remember the refund."}</p>;
+  return (
+    <div className="grid gap-3">
+      {next && <ActionButton action={() => setOrderStatus(id, next)} className={`${button.primary} w-full`}>Mark as {statusLabels[next]}</ActionButton>}
+      <div className="flex flex-wrap gap-2">
+        {steps.filter((s) => s !== status && s !== next).map((s) => <ActionButton key={s} action={() => setOrderStatus(id, s)} className={small}>{statusLabels[s]}</ActionButton>)}
+        <ActionButton action={() => setOrderPaid(id, !paid)} className={small}>{paid ? "Mark as Unpaid" : "Mark as Paid"}</ActionButton>
+      </div>
+      <ActionButton action={() => setOrderStatus(id, "cancelled")} confirm="Cancel this order? The items go back in stock, and it cannot be reopened." className={`${danger} w-fit`}>Cancel Order</ActionButton>
+    </div>
+  );
+}
+
+export const RoleButton = ({ id, name, admin }: { id: string; name: string; admin: boolean }) => (
+  <ActionButton action={() => setAdmin(id, !admin)} confirm={admin ? `Remove admin access from ${name}?` : `Make ${name} an admin? They will be able to change everything in the store.`} className={small}>{admin ? "Remove Admin" : "Make Admin"}</ActionButton>
+);
+
+export const ReviewActions = ({ id, approved }: { id: string; approved: boolean }) => (
+  <div className="flex gap-2">
+    <ActionButton action={() => setReview(id, approved ? "hide" : "approve")} className={approved ? small : `${button.primary} h-9 px-4`}>{approved ? "Hide" : "Publish"}</ActionButton>
+    <ActionButton action={() => setReview(id, "delete")} confirm="Delete this review?" className={danger}>Delete</ActionButton>
+  </div>
+);
+
+export const ClearRatings = ({ count }: { count: number }) => (
+  <ActionButton action={clearSampleRatings} confirm={`Remove the sample star ratings from ${count} products?`} className={`${small} h-11`}>Remove Sample Ratings ({count})</ActionButton>
+);
+
+export const MessageActions = ({ id, handled }: { id: string; handled: boolean }) => (
+  <div className="flex gap-2">
+    <ActionButton action={() => setMessage(id, handled ? "reopen" : "done")} className={handled ? small : `${button.primary} h-9 px-4`}>{handled ? "Move to New" : "Mark as Done"}</ActionButton>
+    <ActionButton action={() => setMessage(id, "delete")} confirm="Delete this message?" className={danger}>Delete</ActionButton>
+  </div>
+);
