@@ -5,7 +5,7 @@ import type { Field, Resource, Values } from "../admin-resources";
 import { slugify } from "../format";
 import { orderStatuses, type Order, type OrderStatus, type StoredImage } from "../types";
 import { requireAdmin } from "./auth";
-import { db, must } from "./db";
+import { all, db, must } from "./db";
 import { isOurImage } from "./imagekit";
 import { orderFields } from "./orders";
 
@@ -92,11 +92,11 @@ export async function listAdminCategories(q: string, filter: CategoryFilter, pag
       .order("name")
       .range(from, to)
       .overrideTypes<Omit<AdminCategoryRow, "products">[], { merge: false }>(),
-    db().from("products").select("category_id").overrideTypes<{ category_id: string }[], { merge: false }>(),
+    all((from, to) => db().from("products").select("category_id").order("id").range(from, to).overrideTypes<{ category_id: string }[], { merge: false }>()),
   ]);
   if (error && error.code !== "PGRST103") throw new Error("Could not load categories.");
   const counts = new Map<string, number>();
-  for (const row of productRefs.data ?? []) {
+  for (const row of productRefs) {
     counts.set(row.category_id, (counts.get(row.category_id) ?? 0) + 1);
   }
   const rows: AdminCategoryRow[] = (data ?? []).map((c) => ({ ...c, products: counts.get(c.id) ?? 0 }));

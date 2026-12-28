@@ -18,3 +18,15 @@ export function must<T>({ data, error }: { data: T; error: { message: string; co
   }
   return data as NonNullable<T>;
 }
+
+const BATCH = 1000;
+
+/** Load every row. The database returns at most 1,000 per request, so sort by something unique and read in batches. */
+export async function all<T>(batch: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string; code?: string } | null }>): Promise<T[]> {
+  const rows: T[] = [];
+  for (;;) {
+    const next = must(await batch(rows.length, rows.length + BATCH - 1));
+    rows.push(...next);
+    if (next.length < BATCH) return rows;
+  }
+}

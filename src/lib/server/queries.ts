@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Category, Product, ProductDetails, Settings, StoredImage } from "../types";
-import { db, must } from "./db";
+import { all, db, must } from "./db";
 
 /**
  * Public store content, cached until an admin changes it (the actions expire
@@ -34,7 +34,7 @@ export async function getProducts(): Promise<Product[]> {
   "use cache";
   cacheTag(CATALOG);
   cacheLife("minutes");
-  const rows = must(await db().from("products").select(card).eq("active", true).eq("categories.active", true).order("position").order("created_at", { ascending: false }).limit(1000).overrideTypes<ProductRow[], { merge: false }>());
+  const rows = await all((from, to) => db().from("products").select(card).eq("active", true).eq("categories.active", true).order("position").order("created_at", { ascending: false }).order("id").range(from, to).overrideTypes<ProductRow[], { merge: false }>());
   return rows.map(toProduct);
 }
 
