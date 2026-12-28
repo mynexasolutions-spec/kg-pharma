@@ -98,6 +98,22 @@ export async function saveSettings(form: FormData): Promise<Result> {
   return { message: "Settings saved" };
 }
 
+export async function saveAnnouncement(form: FormData): Promise<Result> {
+  await requireAdmin();
+  const text = z.string().trim().max(250, "Announcement can be up to 250 characters.").safeParse(form.get("announcement") ?? "");
+  if (!text.success) return { error: text.error.issues[0]?.message ?? "Check the announcement text." };
+  const rawSpeed = String(form.get("announcement_speed") ?? "").trim();
+  const speedNum = rawSpeed === "" ? null : Number(rawSpeed);
+  if (speedNum !== null && (!Number.isInteger(speedNum) || speedNum < 10 || speedNum > 90)) {
+    return { error: "Scroll duration must be between 10 and 90 seconds." };
+  }
+  const before: Values = await getAllSettings();
+  const { error } = await db().from("settings").update({ data: { ...before, announcement: text.data, announcement_speed: speedNum } }).eq("id", 1);
+  if (error) return { error: "Could not save announcement." };
+  expire("content");
+  return { message: text.data ? "Announcement updated" : "Announcement hidden" };
+}
+
 export async function setOrderStatus(orderId: string, status: string): Promise<Result> {
   await requireAdmin();
   const input = z.object({ orderId: id, status: z.enum(orderStatuses) }).safeParse({ orderId, status });

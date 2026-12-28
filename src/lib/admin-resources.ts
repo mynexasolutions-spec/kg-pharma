@@ -129,7 +129,8 @@ export const settingsGroups: Group[] = [
   {
     title: "Top of the home page",
     fields: [
-      { name: "announcement", label: "Announcement bar", type: "text", max: 200, wide: true, hint: "Leave empty to hide it" },
+      { name: "announcement", label: "Announcement bar", type: "text", max: 250, wide: true, hint: "Leave empty to hide it" },
+      { name: "announcement_speed", label: "Announcement scroll speed (seconds)", type: "number", min: 10, max: 90, hint: "Higher = slower smooth scroll (default 42s)" },
       { name: "hero_title", label: "Headline", type: "text", max: 120, required: true, wide: true },
       { name: "hero_text", label: "Text", type: "textarea", max: 400, wide: true },
       { name: "hero_button", label: "Button", type: "text", max: 40, required: true },

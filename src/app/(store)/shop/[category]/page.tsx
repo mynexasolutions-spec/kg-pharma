@@ -33,7 +33,7 @@ export default async function CategoryPage({ params }: PageProps<"/shop/[categor
   return (
     <>
       <PageHeader title={category.name} intro={<span className="font-serif italic">{category.tagline}</span>} trail={[{ name: "Shop", href: "/shop" }]}><CategoryNav current={category.slug} /></PageHeader>
-      <PageBody><Suspense fallback={<ProductGrid items={products.slice(0, 25)} />}><ShopView products={products} /></Suspense></PageBody>
+      <PageBody><Suspense fallback={<ProductGrid items={products.slice(0, 10)} />}><ShopView products={products} hideCategories /></Suspense></PageBody>
     </>
   );
 }

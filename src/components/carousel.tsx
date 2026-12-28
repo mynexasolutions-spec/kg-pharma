@@ -34,7 +34,7 @@ export function Carousel({ label, className = "", children }: { label: string; c
   const arrow = "absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-pine/20 bg-white text-pine shadow-lg transition-colors [--focus:var(--color-amber)] hover:bg-amber aria-disabled:cursor-not-allowed aria-disabled:text-pine/35 aria-disabled:hover:bg-white";
   return (
     <div role="group" aria-label={label} className={`relative ${className}`}>
-      <ul ref={list} tabIndex={0} aria-label={label} className="no-scrollbar relative flex snap-x snap-mandatory gap-4 overflow-x-auto rounded-3xl">{children}</ul>
+      <ul ref={list} tabIndex={0} aria-label={label} className="no-scrollbar relative flex snap-x snap-mandatory gap-4 overflow-x-auto rounded-3xl py-2">{children}</ul>
       <button type="button" onClick={() => move(-1)} aria-disabled={ends.start} aria-label={`Previous ${label.toLowerCase()}`} className={`${arrow} left-0 -translate-x-1/2`}><Icon name="arrow" className="rotate-180" /></button>
       <button type="button" onClick={() => move(1)} aria-disabled={ends.end} aria-label={`Next ${label.toLowerCase()}`} className={`${arrow} right-0 translate-x-1/2`}><Icon name="arrow" /></button>
     </div>

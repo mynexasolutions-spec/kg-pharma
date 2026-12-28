@@ -17,8 +17,11 @@
 
 html {
   color-scheme: light;
-  scroll-behavior: smooth;
   scroll-padding-top: 6.5rem;
+}
+
+html:not(.lenis) {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -57,6 +60,7 @@ button:not(:disabled) {
 }
 .drawer::backdrop {
   background: rgb(1 40 30 / 0.45);
+  backdrop-filter: blur(4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -69,6 +73,61 @@ button:not(:disabled) {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+  .marquee-rtl {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* Smooth GPU-accelerated right-to-left infinite brand marquee */
+@keyframes marquee-rtl {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-rtl {
+  animation: marquee-rtl var(--marquee-duration, 24s) linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrap:hover .marquee-rtl,
+.marquee-wrap:focus-within .marquee-rtl {
+  animation-play-state: paused;
+}
+
+/* Modern announcement bar shimmer + subtle blinking pulse */
+@keyframes announcement-shimmer {
+  0% {
+    transform: translate3d(-120%, 0, 0);
+  }
+  55%,
+  100% {
+    transform: translate3d(140%, 0, 0);
+  }
+}
+
+@keyframes announcement-blink {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 6px 20px -12px rgb(8 127 87 / 0.25);
+  }
+  50% {
+    opacity: 0.92;
+    box-shadow: 0 8px 24px -10px rgb(245 158 11 / 0.4);
+  }
+}
+
+.announcement-shimmer {
+  animation: announcement-shimmer 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.announcement-blink {
+  animation: announcement-blink 2s ease-in-out infinite;
 }
 
 /* The browser's clear button is dark blue; turn it white for the green header. */
@@ -91,11 +150,63 @@ button:not(:disabled) {
   }
 }
 
+/* Modern sleek scrollbar across storefront & admin */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(8 127 87 / 0.35) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgb(2 79 58 / 0.24);
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background-clip: content-box;
+  transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(8 127 87 / 0.65);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--color-pine);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.on-pine,
+.on-pine * {
+  scrollbar-color: rgb(255 255 255 / 0.28) transparent;
+}
+
+.on-pine::-webkit-scrollbar-thumb,
+.on-pine *::-webkit-scrollbar-thumb {
+  background-color: rgb(255 255 255 / 0.26);
+}
+
+.on-pine::-webkit-scrollbar-thumb:hover,
+.on-pine *::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(47 209 145 / 0.75);
+}
+
 .no-scrollbar {
-  scrollbar-width: none;
+  scrollbar-width: none !important;
 }
 .no-scrollbar::-webkit-scrollbar {
-  display: none;
+  display: none !important;
+  width: 0;
+  height: 0;
 }
 
 /* Only flag a field once the shopper has tried to fill it in. */

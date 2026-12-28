@@ -13,7 +13,7 @@ export default async function ShopPage() {
   return (
     <>
       <PageHeader title="All Products" intro="Everyday health essentials, delivered to your door."><CategoryNav /></PageHeader>
-      <PageBody><Suspense fallback={<ProductGrid items={products.slice(0, 25)} />}><ShopView products={products} /></Suspense></PageBody>
+      <PageBody><Suspense fallback={<ProductGrid items={products.slice(0, 10)} />}><ShopView products={products} /></Suspense></PageBody>
     </>
   );
 }

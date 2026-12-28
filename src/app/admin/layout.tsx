@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
+import { AdminMotionProvider } from "@/components/admin/motion";
 import { AdminNav } from "@/components/admin/nav";
 import { Toast } from "@/components/cart-drawer";
 import { requireAdmin } from "@/lib/server/auth";
@@ -12,15 +13,32 @@ export const instant = false;
 async function Dashboard({ children }: { children: ReactNode }) {
   const user = await requireAdmin();
   return (
-    <div className="min-h-dvh bg-mist lg:flex">
-      <AdminNav name={user.name || user.email} />
-      <main id="main" className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{children}</main>
-      <Toast className="" />
-    </div>
+    <AdminMotionProvider>
+      <div className="min-h-dvh bg-mist lg:flex">
+        <AdminNav name={user.name || user.email} />
+        <main id="main" className="min-w-0 flex-1 px-3 py-4 sm:px-5 sm:py-5 lg:px-6 lg:py-6">
+          {children}
+        </main>
+        <Toast className="" />
+      </div>
+    </AdminMotionProvider>
   );
 }
 
 /** Each page and action checks for an admin too; this only covers the frame. */
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return <Suspense fallback={<p role="status" className="py-24 text-center">Loading…</p>}><Dashboard>{children}</Dashboard></Suspense>;
+  return (
+    <Suspense
+      fallback={
+        <div role="status" className="grid min-h-dvh place-items-center bg-mist p-6">
+          <div className="flex items-center gap-3 rounded-2xl border border-pine/10 bg-white px-5 py-3.5 text-sm font-medium text-pine shadow-sm">
+            <span className="size-4 animate-spin rounded-full border-2 border-leaf border-t-transparent" aria-hidden="true" />
+            <span>Loading dashboard…</span>
+          </div>
+        </div>
+      }
+    >
+      <Dashboard>{children}</Dashboard>
+    </Suspense>
+  );
 }

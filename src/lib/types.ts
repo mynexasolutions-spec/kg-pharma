@@ -37,7 +37,7 @@ export type Quote = {
 
 export type Settings = {
   phone: string; whatsapp: string; whatsapp_message: string; email: string; address: string; hours: string;
-  cities: string[]; shipping_fee: number; free_over: number; announcement: string;
+  cities: string[]; shipping_fee: number; free_over: number; announcement: string; announcement_speed?: number | null;
   hero_title: string; hero_text: string; hero_button: string; hero_image: StoredImage | null;
   stat_value: number | null; stat_text: string; stat_images: StoredImage[];
   bundle_percent: number | null; bundle_text: string; bundle_image: StoredImage | null;

@@ -31,15 +31,20 @@ export function TrackForm() {
 export function ContactForm() {
   const { pending, result, onSubmit } = useSubmit(sendMessage, (_, form) => form.reset());
   return (
-    <form method="post" onSubmit={onSubmit} className="grid gap-4 rounded-3xl bg-mist p-6 sm:p-8">
-      <h2 className="text-2xl font-bold tracking-tight">Send us a message</h2>
-      <Field label="Your name" name="name" required maxLength={100} autoComplete="name" />
-      <Field label="Phone or email" name="contact" required maxLength={200} hint="So we can reply to you" />
-      <Field label="Order number" name="order_number" maxLength={30} />
+    <form method="post" onSubmit={onSubmit} className="grid gap-4 rounded-3xl border border-pine/12 bg-white p-5 shadow-[0_1px_2px_rgb(2_79_58/0.04),0_16px_40px_-20px_rgba(1,60,44,0.18)] sm:p-8">
+      <div>
+        <h2 className="text-xl font-bold tracking-tight text-pine-deep sm:text-2xl">Send us a message</h2>
+        <p className="mt-1 text-sm text-pine/70">Leave your contact details and our team will get back to you promptly.</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Your name" name="name" required maxLength={100} autoComplete="name" />
+        <Field label="Phone or email" name="contact" required maxLength={200} hint="So we can reply to you" />
+      </div>
+      <Field label="Order number" name="order_number" maxLength={30} placeholder="KG-… (optional)" />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-      <label className="text-sm font-semibold">Message<textarea name="body" required maxLength={3000} rows={5} className={area} /></label>
+      <label className="text-sm font-semibold">Message<textarea name="body" required maxLength={3000} rows={4} className={area} /></label>
       <FormMessage result={result} />
-      <button type="submit" disabled={pending} className={`${button.primary} w-fit`}>{pending ? "Sending…" : "Send Message"}</button>
+      <button type="submit" disabled={pending} className={`${button.primary} w-full sm:w-fit sm:px-8`}>{pending ? "Sending…" : "Send Message"}</button>
     </form>
   );
 }

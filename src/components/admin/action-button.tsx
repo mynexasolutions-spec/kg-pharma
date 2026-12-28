@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useTransition, type ReactNode } from "react";
 import { notify } from "@/lib/store";
@@ -18,5 +19,22 @@ export function ActionButton({ action, confirm, className, children }: { action:
       if (result.url) router.push(result.url);
     });
   };
-  return <button type="button" disabled={pending} onClick={run} className={className}>{children}</button>;
+  return (
+    <motion.button
+      type="button"
+      disabled={pending}
+      onClick={run}
+      whileTap={pending ? undefined : { scale: 0.97 }}
+      className={className}
+    >
+      {pending ? (
+        <span className="inline-flex items-center gap-2">
+          <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+          <span>{children}</span>
+        </span>
+      ) : (
+        children
+      )}
+    </motion.button>
+  );
 }

@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { z } from "zod";
 import type { Field, Resource, Values } from "../admin-resources";
 import { slugify } from "../format";
-import type { Order, StoredImage } from "../types";
+import { orderStatuses, type Order, type OrderStatus, type StoredImage } from "../types";
 import { requireAdmin } from "./auth";
 import { db, must } from "./db";
 import { isOurImage } from "./imagekit";
@@ -44,6 +44,349 @@ export async function categoryOptions() {
   return must(await db().from("categories").select("id, name").order("position").overrideTypes<{ id: string; name: string }[], { merge: false }>());
 }
 
+export type AdminCategoryRow = {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  image: StoredImage | null;
+  position: number;
+  active: boolean;
+  products: number;
+};
+
+export type CategoryFilter = "" | "active" | "hidden" | "pictured";
+
+export async function categoryCounts(): Promise<Record<"all" | Exclude<CategoryFilter, "">, number>> {
+  await requireAdmin();
+  const queries = [
+    db().from("categories").select("id", { count: "exact", head: true }),
+    db().from("categories").select("id", { count: "exact", head: true }).eq("active", true),
+    db().from("categories").select("id", { count: "exact", head: true }).eq("active", false),
+    db().from("categories").select("id", { count: "exact", head: true }).not("image", "is", null),
+  ];
+  const [all, active, hidden, pictured] = await Promise.all(
+    queries.map(async (q) => {
+      const { count, error } = await q;
+      if (error) throw new Error("Could not load category counts.");
+      return count ?? 0;
+    }),
+  );
+  return { all, active, hidden, pictured };
+}
+
+export async function listAdminCategories(q: string, filter: CategoryFilter, page: number) {
+  await requireAdmin();
+  const [from, to] = range(page);
+  let query = db()
+    .from("categories")
+    .select("id, slug, name, tagline, image, position, active", { count: "exact" });
+  if (q) query = query.or(`name.ilike."%${q}%",tagline.ilike."%${q}%"`);
+  if (filter === "active") query = query.eq("active", true);
+  else if (filter === "hidden") query = query.eq("active", false);
+  else if (filter === "pictured") query = query.not("image", "is", null);
+
+  const [{ data, count, error }, productRefs] = await Promise.all([
+    query
+      .order("position")
+      .order("name")
+      .range(from, to)
+      .overrideTypes<Omit<AdminCategoryRow, "products">[], { merge: false }>(),
+    db().from("products").select("category_id").overrideTypes<{ category_id: string }[], { merge: false }>(),
+  ]);
+  if (error && error.code !== "PGRST103") throw new Error("Could not load categories.");
+  const counts = new Map<string, number>();
+  for (const row of productRefs.data ?? []) {
+    counts.set(row.category_id, (counts.get(row.category_id) ?? 0) + 1);
+  }
+  const rows: AdminCategoryRow[] = (data ?? []).map((c) => ({ ...c, products: counts.get(c.id) ?? 0 }));
+  return { rows, total: count ?? 0 };
+}
+
+export type AdminPromoRow = {
+  id: string;
+  code: string;
+  percent: number;
+  first_order_only: boolean;
+  min_subtotal: number;
+  max_uses: number | null;
+  used: number;
+  expires_at: string | null;
+  active: boolean;
+  created_at: string;
+};
+
+export type PromoFilter = "" | "active" | "inactive" | "first_order" | "expired";
+
+export async function promoCounts(): Promise<Record<"all" | Exclude<PromoFilter, "">, number>> {
+  await requireAdmin();
+  const now = new Date().toISOString();
+  const queries = [
+    db().from("promo_codes").select("id", { count: "exact", head: true }),
+    db().from("promo_codes").select("id", { count: "exact", head: true }).eq("active", true),
+    db().from("promo_codes").select("id", { count: "exact", head: true }).eq("active", false),
+    db().from("promo_codes").select("id", { count: "exact", head: true }).eq("first_order_only", true),
+    db().from("promo_codes").select("id", { count: "exact", head: true }).lt("expires_at", now),
+  ];
+  const [all, active, inactive, first_order, expired] = await Promise.all(
+    queries.map(async (q) => {
+      const { count, error } = await q;
+      if (error) throw new Error("Could not load promo counts.");
+      return count ?? 0;
+    }),
+  );
+  return { all, active, inactive, first_order, expired };
+}
+
+export async function listAdminPromos(q: string, filter: PromoFilter, page: number) {
+  await requireAdmin();
+  const [from, to] = range(page);
+  const now = new Date().toISOString();
+  let query = db()
+    .from("promo_codes")
+    .select("id, code, percent, first_order_only, min_subtotal, max_uses, used, expires_at, active, created_at", { count: "exact" });
+  if (q) query = query.ilike("code", `%${q}%`);
+  if (filter === "active") query = query.eq("active", true);
+  else if (filter === "inactive") query = query.eq("active", false);
+  else if (filter === "first_order") query = query.eq("first_order_only", true);
+  else if (filter === "expired") query = query.lt("expires_at", now);
+
+  const { data, count, error } = await query
+    .order("created_at", { ascending: false })
+    .range(from, to)
+    .overrideTypes<AdminPromoRow[], { merge: false }>();
+  if (error && error.code !== "PGRST103") throw new Error("Could not load promo codes.");
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
+export type AdminBrandRow = {
+  id: string;
+  name: string;
+  image: StoredImage | null;
+  position: number;
+  active: boolean;
+};
+
+export type BrandFilter = "" | "active" | "hidden" | "logo";
+
+export async function brandCounts(): Promise<Record<"all" | Exclude<BrandFilter, "">, number>> {
+  await requireAdmin();
+  const queries = [
+    db().from("brands").select("id", { count: "exact", head: true }),
+    db().from("brands").select("id", { count: "exact", head: true }).eq("active", true),
+    db().from("brands").select("id", { count: "exact", head: true }).eq("active", false),
+    db().from("brands").select("id", { count: "exact", head: true }).not("image", "is", null),
+  ];
+  const [all, active, hidden, logo] = await Promise.all(
+    queries.map(async (q) => {
+      const { count, error } = await q;
+      if (error) throw new Error("Could not load brand counts.");
+      return count ?? 0;
+    }),
+  );
+  return { all, active, hidden, logo };
+}
+
+export async function listAdminBrands(q: string, filter: BrandFilter, page: number) {
+  await requireAdmin();
+  const [from, to] = range(page);
+  let query = db().from("brands").select("id, name, image, position, active", { count: "exact" });
+  if (q) query = query.ilike("name", `%${q}%`);
+  if (filter === "active") query = query.eq("active", true);
+  else if (filter === "hidden") query = query.eq("active", false);
+  else if (filter === "logo") query = query.not("image", "is", null);
+
+  const { data, count, error } = await query
+    .order("position")
+    .order("name")
+    .range(from, to)
+    .overrideTypes<AdminBrandRow[], { merge: false }>();
+  if (error && error.code !== "PGRST103") throw new Error("Could not load brands.");
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
+export type AdminTestimonialRow = {
+  id: string;
+  name: string;
+  detail: string;
+  quote: string;
+  position: number;
+  active: boolean;
+};
+
+export type TestimonialFilter = "" | "active" | "hidden";
+
+export async function testimonialCounts(): Promise<Record<"all" | Exclude<TestimonialFilter, "">, number>> {
+  await requireAdmin();
+  const queries = [
+    db().from("testimonials").select("id", { count: "exact", head: true }),
+    db().from("testimonials").select("id", { count: "exact", head: true }).eq("active", true),
+    db().from("testimonials").select("id", { count: "exact", head: true }).eq("active", false),
+  ];
+  const [all, active, hidden] = await Promise.all(
+    queries.map(async (q) => {
+      const { count, error } = await q;
+      if (error) throw new Error("Could not load review counts.");
+      return count ?? 0;
+    }),
+  );
+  return { all, active, hidden };
+}
+
+export async function listAdminTestimonials(q: string, filter: TestimonialFilter, page: number) {
+  await requireAdmin();
+  const [from, to] = range(page);
+  let query = db().from("testimonials").select("id, name, detail, quote, position, active", { count: "exact" });
+  if (q) query = query.or([`name.ilike."%${q}%"`, `detail.ilike."%${q}%"`, `quote.ilike."%${q}%"`].join());
+  if (filter === "active") query = query.eq("active", true);
+  else if (filter === "hidden") query = query.eq("active", false);
+
+  const { data, count, error } = await query
+    .order("position")
+    .order("name")
+    .range(from, to)
+    .overrideTypes<AdminTestimonialRow[], { merge: false }>();
+  if (error && error.code !== "PGRST103") throw new Error("Could not load home page reviews.");
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
+export type AdminFaqRow = {
+  id: string;
+  topic: string;
+  question: string;
+  answer: string;
+  position: number;
+  active: boolean;
+};
+
+export type FaqFilter = "" | "active" | "hidden";
+
+export async function faqCounts(): Promise<{ all: number; active: number; hidden: number; topics: number }> {
+  await requireAdmin();
+  const [allRes, activeRes, hiddenRes, topicsRes] = await Promise.all([
+    db().from("faqs").select("id", { count: "exact", head: true }),
+    db().from("faqs").select("id", { count: "exact", head: true }).eq("active", true),
+    db().from("faqs").select("id", { count: "exact", head: true }).eq("active", false),
+    db().from("faqs").select("topic").overrideTypes<{ topic: string }[], { merge: false }>(),
+  ]);
+  if (allRes.error || activeRes.error || hiddenRes.error || topicsRes.error) {
+    throw new Error("Could not load FAQ counts.");
+  }
+  const topics = new Set((topicsRes.data ?? []).map((r) => r.topic).filter(Boolean)).size;
+  return {
+    all: allRes.count ?? 0,
+    active: activeRes.count ?? 0,
+    hidden: hiddenRes.count ?? 0,
+    topics,
+  };
+}
+
+export async function faqTopics(): Promise<string[]> {
+  await requireAdmin();
+  const data = must(await db().from("faqs").select("topic").order("topic").overrideTypes<{ topic: string }[], { merge: false }>());
+  return [...new Set(data.map((r) => r.topic).filter(Boolean))];
+}
+
+export async function listAdminFaqs(q: string, filter: FaqFilter, topic: string, page: number) {
+  await requireAdmin();
+  const [from, to] = range(page);
+  let query = db().from("faqs").select("id, topic, question, answer, position, active", { count: "exact" });
+  if (q) query = query.or([`question.ilike."%${q}%"`, `answer.ilike."%${q}%"`, `topic.ilike."%${q}%"`].join());
+  if (topic) query = query.eq("topic", topic);
+  if (filter === "active") query = query.eq("active", true);
+  else if (filter === "hidden") query = query.eq("active", false);
+
+  const { data, count, error } = await query
+    .order("position")
+    .order("topic")
+    .order("question")
+    .range(from, to)
+    .overrideTypes<AdminFaqRow[], { merge: false }>();
+  if (error && error.code !== "PGRST103") throw new Error("Could not load FAQs.");
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
+export type AdminPageRow = {
+  id: string;
+  slug: string;
+  title: string;
+  intro: string;
+  body: string;
+  image: StoredImage | null;
+  position: number;
+};
+
+export async function listAdminPages(q: string) {
+  await requireAdmin();
+  let query = db().from("pages").select("id, slug, title, intro, body, image, position", { count: "exact" });
+  if (q) query = query.or([`title.ilike."%${q}%"`, `intro.ilike."%${q}%"`, `slug.ilike."%${q}%"`].join());
+  const { data, count, error } = await query.order("position").order("title").overrideTypes<AdminPageRow[], { merge: false }>();
+  if (error) throw new Error("Could not load pages.");
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
+export async function getAdminPage(id: string) {
+  await requireAdmin();
+  if (!z.uuid().safeParse(id).success) return null;
+  const { data, error } = await db().from("pages").select("id, slug, title, intro, body, image, position").eq("id", id).maybeSingle<AdminPageRow>();
+  if (error) throw new Error("Could not load the page.");
+  return data;
+}
+
+export type AdminProductRow = {
+  id: string;
+  slug: string;
+  name: string;
+  category_id: string;
+  price: number;
+  was: number | null;
+  stock: number;
+  active: boolean;
+  flash: boolean;
+  images: StoredImage[];
+};
+
+export type ProductFilter = "" | "active" | "low" | "out" | "hidden" | "flash";
+
+export async function productCounts(): Promise<Record<"all" | Exclude<ProductFilter, "">, number>> {
+  await requireAdmin();
+  const queries = [
+    db().from("products").select("id", { count: "exact", head: true }),
+    db().from("products").select("id", { count: "exact", head: true }).eq("active", true),
+    db().from("products").select("id", { count: "exact", head: true }).gt("stock", 0).lte("stock", 10),
+    db().from("products").select("id", { count: "exact", head: true }).eq("stock", 0),
+    db().from("products").select("id", { count: "exact", head: true }).eq("active", false),
+    db().from("products").select("id", { count: "exact", head: true }).eq("flash", true),
+  ];
+  const [all, active, low, out, hidden, flash] = await Promise.all(
+    queries.map(async (q) => {
+      const { count, error } = await q;
+      if (error) throw new Error("Could not load product counts.");
+      return count ?? 0;
+    }),
+  );
+  return { all, active, low, out, hidden, flash };
+}
+
+export async function listAdminProducts(q: string, filter: ProductFilter, categoryId: string, page: number) {
+  await requireAdmin();
+  const [from, to] = range(page);
+  let query = db()
+    .from("products")
+    .select("id, slug, name, category_id, price, was, stock, active, flash, images", { count: "exact" });
+  if (q) query = query.ilike("name", `%${q}%`);
+  if (categoryId && z.uuid().safeParse(categoryId).success) query = query.eq("category_id", categoryId);
+  if (filter === "active") query = query.eq("active", true);
+  else if (filter === "low") query = query.gt("stock", 0).lte("stock", 10);
+  else if (filter === "out") query = query.eq("stock", 0);
+  else if (filter === "hidden") query = query.eq("active", false);
+  else if (filter === "flash") query = query.eq("flash", true);
+
+  const { data, count, error } = await query.order("position").order("name").range(from, to).overrideTypes<AdminProductRow[], { merge: false }>();
+  if (error && error.code !== "PGRST103") throw new Error("Could not load products.");
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
 export type Stats = {
   revenue30: number; revenuePrevious30: number; orders30: number; ordersToday: number; toPrepare: number; customers: number; pendingReviews: number; newMessages: number;
   days: { day: string; total: number; orders: number }[]; lowStock: { id: string; name: string; stock: number }[]; topProducts: { name: string; sold: number; total: number }[];
@@ -69,6 +412,20 @@ export async function listOrders(q: string, status: string, page: number, size =
   return { rows: data ?? [], total: count ?? 0 };
 }
 
+export async function orderCounts(): Promise<Record<"all" | OrderStatus, number>> {
+  await requireAdmin();
+  const counts = await Promise.all(
+    orderStatuses.map(async (status) => {
+      const { count, error } = await db().from("orders").select("id", { count: "exact", head: true }).eq("status", status);
+      if (error) throw new Error("Could not load order counts.");
+      return [status, count ?? 0] as const;
+    }),
+  );
+  const byStatus = Object.fromEntries(counts) as Record<OrderStatus, number>;
+  const all = Object.values(byStatus).reduce((sum, n) => sum + n, 0);
+  return { all, ...byStatus };
+}
+
 export async function getOrder(number: string) {
   await requireAdmin();
   const { data, error } = await db().from("orders").select(orderFields).eq("number", number).order("id", { referencedTable: "order_events" }).maybeSingle<Order>();
@@ -77,10 +434,66 @@ export async function getOrder(number: string) {
 }
 
 export type CustomerRow = { id: string; name: string; email: string; phone: string; city: string; role: "customer" | "admin"; created_at: string; orders: number; spent: number };
+export type CustomerFilter = "" | "customer" | "admin";
 
-export async function listCustomers(q: string, page: number) {
+export async function customerCounts(): Promise<{ all: number; customer: number; admin: number; buyers: number }> {
   await requireAdmin();
-  return must(await db().rpc("admin_customers", { p_search: q, p_limit: PAGE_SIZE, p_offset: range(page)[0] })) as { total: number; rows: CustomerRow[] };
+  const [allRes, customerRes, adminRes, buyerRes] = await Promise.all([
+    db().from("profiles").select("id", { count: "exact", head: true }),
+    db().from("profiles").select("id", { count: "exact", head: true }).eq("role", "customer"),
+    db().from("profiles").select("id", { count: "exact", head: true }).eq("role", "admin"),
+    db().from("orders").select("user_id").not("user_id", "is", null).neq("status", "cancelled").overrideTypes<{ user_id: string }[], { merge: false }>(),
+  ]);
+  if (allRes.error || customerRes.error || adminRes.error || buyerRes.error) {
+    throw new Error("Could not load customer counts.");
+  }
+  const buyers = new Set((buyerRes.data ?? []).map((o) => o.user_id)).size;
+  return {
+    all: allRes.count ?? 0,
+    customer: customerRes.count ?? 0,
+    admin: adminRes.count ?? 0,
+    buyers,
+  };
+}
+
+export async function listCustomers(q: string, page: number, filter: CustomerFilter = "") {
+  await requireAdmin();
+  if (!filter) {
+    return must(await db().rpc("admin_customers", { p_search: q, p_limit: PAGE_SIZE, p_offset: range(page)[0] })) as { total: number; rows: CustomerRow[] };
+  }
+  const [from, to] = range(page);
+  let query = db()
+    .from("profiles")
+    .select("id, name, email, phone, city, role, created_at", { count: "exact" })
+    .eq("role", filter);
+  if (q) {
+    query = query.or([`name.ilike."%${q}%"`, `email.ilike."%${q}%"`, `phone.ilike."%${q}%"`].join());
+  }
+  const { data, count, error } = await query
+    .order("created_at", { ascending: false })
+    .range(from, to)
+    .overrideTypes<Omit<CustomerRow, "orders" | "spent">[], { merge: false }>();
+  if (error && error.code !== "PGRST103") throw new Error("Could not load customers.");
+  const profiles = data ?? [];
+  const stats = new Map<string, { orders: number; spent: number }>();
+  if (profiles.length) {
+    const { data: orderRows, error: ordErr } = await db()
+      .from("orders")
+      .select("user_id, total")
+      .in("user_id", profiles.map((p) => p.id))
+      .neq("status", "cancelled")
+      .overrideTypes<{ user_id: string; total: number }[], { merge: false }>();
+    if (ordErr) throw new Error("Could not load customer orders.");
+    for (const o of orderRows ?? []) {
+      const prev = stats.get(o.user_id) ?? { orders: 0, spent: 0 };
+      stats.set(o.user_id, { orders: prev.orders + 1, spent: prev.spent + o.total });
+    }
+  }
+  const rows: CustomerRow[] = profiles.map((p) => {
+    const s = stats.get(p.id) ?? { orders: 0, spent: 0 };
+    return { ...p, orders: s.orders, spent: s.spent };
+  });
+  return { total: count ?? 0, rows };
 }
 
 export type ReviewRow = { id: string; name: string; rating: number; body: string; approved: boolean; created_at: string; products: { name: string; slug: string } };
@@ -100,10 +513,41 @@ export async function countSampleRatings() {
 }
 
 export type MessageRow = { id: string; name: string; contact: string; order_number: string; body: string; handled: boolean; created_at: string };
+export type MessageFilter = "" | "new" | "done" | "with_order";
 
-export async function listMessages(page: number) {
+export async function messageCounts(): Promise<{ all: number; new: number; done: number; with_order: number }> {
   await requireAdmin();
-  const { data, count, error } = await db().from("messages").select("*", { count: "exact" }).order("handled").order("created_at", { ascending: false }).range(...range(page)).overrideTypes<MessageRow[], { merge: false }>();
+  const [allRes, newRes, doneRes, orderRes] = await Promise.all([
+    db().from("messages").select("id", { count: "exact", head: true }),
+    db().from("messages").select("id", { count: "exact", head: true }).eq("handled", false),
+    db().from("messages").select("id", { count: "exact", head: true }).eq("handled", true),
+    db().from("messages").select("id", { count: "exact", head: true }).neq("order_number", ""),
+  ]);
+  if (allRes.error || newRes.error || doneRes.error || orderRes.error) {
+    throw new Error("Could not load message counts.");
+  }
+  return {
+    all: allRes.count ?? 0,
+    new: newRes.count ?? 0,
+    done: doneRes.count ?? 0,
+    with_order: orderRes.count ?? 0,
+  };
+}
+
+export async function listMessages(page: number, q = "", filter: MessageFilter = "") {
+  await requireAdmin();
+  let query = db().from("messages").select("*", { count: "exact" });
+  if (filter === "new") query = query.eq("handled", false);
+  else if (filter === "done") query = query.eq("handled", true);
+  else if (filter === "with_order") query = query.neq("order_number", "");
+  if (q) {
+    query = query.or([`name.ilike."%${q}%"`, `contact.ilike."%${q}%"`, `order_number.ilike."%${q}%"`, `body.ilike."%${q}%"`].join());
+  }
+  const { data, count, error } = await query
+    .order("handled")
+    .order("created_at", { ascending: false })
+    .range(...range(page))
+    .overrideTypes<MessageRow[], { merge: false }>();
   if (error && error.code !== "PGRST103") throw new Error("Could not load messages.");
   return { rows: data ?? [], total: count ?? 0 };
 }

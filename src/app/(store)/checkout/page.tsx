@@ -9,8 +9,14 @@ export default async function CheckoutPage() {
   const { cities } = await getSettings();
   return (
     <>
-      <PageHeader title="Checkout" />
-      <PageBody className="lg:pr-20 min-[1580px]:pr-4"><CheckoutForm cities={cities} /></PageBody>
+      <PageHeader
+        title="Checkout"
+        intro="Fast doorstep delivery with cash on delivery."
+        trail={[{ name: "Cart", href: "/cart" }]}
+      />
+      <PageBody>
+        <CheckoutForm cities={cities} />
+      </PageBody>
     </>
   );
 }
