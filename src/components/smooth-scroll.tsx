@@ -4,7 +4,7 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { MotionConfig, motion, useScroll, useSpring } from "motion/react";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, type ReactNode, type RefObject } from "react";
 
 function ScrollProgress() {
   const { scrollYProgress } = useScroll();
@@ -18,11 +18,35 @@ function ScrollProgress() {
   );
 }
 
+function RouteScrollReset({ lenisRef }: { lenisRef: RefObject<Lenis | null> }) {
+  const pathname = usePathname();
+  const firstRender = useRef(true);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    const lenis = lenisRef.current;
+    const hash = window.location.hash;
+    if (hash) {
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (target) {
+        if (lenis) lenis.scrollTo(target, { offset: -96 });
+        else target.scrollIntoView();
+        return;
+      }
+    }
+    if (lenis) lenis.scrollTo(0, { immediate: true });
+    else window.scrollTo(0, 0);
+  }, [pathname, lenisRef]);
+
+  return null;
+}
+
 /** Storefront smooth scrolling (Lenis) + global Motion accessibility config. */
 export function SmoothScroll({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
   const lenisRef = useRef<Lenis | null>(null);
-  const firstRender = useRef(true);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -89,27 +113,11 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    const lenis = lenisRef.current;
-    const hash = window.location.hash;
-    if (hash) {
-      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
-      if (target) {
-        if (lenis) lenis.scrollTo(target, { offset: -96 });
-        else target.scrollIntoView();
-        return;
-      }
-    }
-    if (lenis) lenis.scrollTo(0, { immediate: true });
-    else window.scrollTo(0, 0);
-  }, [pathname]);
-
   return (
     <MotionConfig reducedMotion="user">
+      <Suspense fallback={null}>
+        <RouteScrollReset lenisRef={lenisRef} />
+      </Suspense>
       <ScrollProgress />
       {children}
     </MotionConfig>
