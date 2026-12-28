@@ -240,9 +240,8 @@ function Menu({
 
 const shopQuickLinks = [
   { name: "All Products", note: "Browse the full range", href: "/shop", dot: "bg-pine" },
-  { name: "Flash Deals", note: "Limited-time savings", href: "/shop?flash=1", dot: "bg-amber" },
-  { name: "On Sale", note: "Discounted essentials", href: "/shop?sale=1", dot: "bg-leaf" },
-  { name: "Top Rated", note: "Customer favorites", href: "/shop?tag=Top+Rated", dot: "bg-pine/50" },
+  { name: "Trending Now", note: "Popular right now", href: "/shop?tag=Trending+Now", dot: "bg-amber" },
+  { name: "Staff Picks", note: "Chosen by our team", href: "/shop?tag=Staff+Picks", dot: "bg-leaf" },
   { name: "New Arrivals", note: "Freshly stocked", href: "/shop?tag=New+Arrivals", dot: "bg-leaf/60" },
 ];
 
@@ -420,11 +419,11 @@ function MegaShopMenu({
                       ))}
                     </ul>
                     <Link
-                      href="/shop?flash=1"
+                      href="/shop?tag=Trending+Now"
                       onClick={onCloseImmediate}
                       className="mt-auto inline-flex items-center gap-1.5 pt-2 text-xs font-semibold text-leaf hover:text-pine"
                     >
-                      Explore flash deals <Icon name="arrow" width={14} height={14} />
+                      See trending products <Icon name="arrow" width={14} height={14} />
                     </Link>
                   </div>
                 )}
@@ -433,7 +432,7 @@ function MegaShopMenu({
               {/* Full-width bottom Special Offer bar */}
               {(promo?.bundlePercent || promo?.offerPercent) && (
                 <Link
-                  href={promo.bundlePercent ? "/shop/bundles" : "/shop?sale=1"}
+                  href={promo.bundlePercent ? "/shop/bundles" : "/shop"}
                   onClick={onCloseImmediate}
                   className="group flex flex-wrap items-center justify-between gap-3 border-t border-pine/10 bg-linear-to-r from-mint via-[#f7fff9] to-cream px-5 py-3.5 transition-colors hover:from-mint hover:to-mint lg:px-6"
                 >

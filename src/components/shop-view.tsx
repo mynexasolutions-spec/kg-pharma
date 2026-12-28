@@ -19,11 +19,11 @@ const sorts: Record<string, { label: string; compare?: (a: Product, b: Product) 
   rating: { label: "Top rated", compare: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) },
 };
 
-const prices: Record<string, { label: string; test: (cents: number) => boolean }> = {
+const prices: Record<string, { label: string; test: (paise: number) => boolean }> = {
   any: { label: "Any price", test: () => true },
-  "under-20": { label: "Under $20", test: (c) => c < 2000 },
-  "20-25": { label: "$20 to $25", test: (c) => c >= 2000 && c <= 2500 },
-  "over-25": { label: "Over $25", test: (c) => c > 2500 },
+  "under-100": { label: "Under ₹100", test: (p) => p < 10000 },
+  "100-300": { label: "₹100 to ₹300", test: (p) => p >= 10000 && p <= 30000 },
+  "over-300": { label: "Over ₹300", test: (p) => p > 30000 },
 };
 
 const ratings = [
@@ -32,7 +32,7 @@ const ratings = [
   { value: "3", label: "3 & up", stars: 3 },
 ] as const;
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 12;
 
 function pageList(current: number, total: number): (number | "...")[] {
   if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
@@ -400,7 +400,7 @@ export function ShopView({ products, hideCategories = false }: { products: Produ
             { label: "All", active: activeFilterCount === 0, onClick: resetAll },
             { label: "On Sale", active: onSale, onClick: () => patchParams({ sale: onSale ? null : "1" }) },
             { label: "Flash Deals", active: flashOnly, onClick: () => patchParams({ flash: flashOnly ? null : "1" }) },
-            { label: "Under $20", active: price === "under-20", onClick: () => patchParams({ price: price === "under-20" ? null : "under-20" }) },
+            { label: "Under ₹100", active: price === "under-100", onClick: () => patchParams({ price: price === "under-100" ? null : "under-100" }) },
             { label: "4★ & up", active: minRating === "4", onClick: () => patchParams({ rating: minRating === "4" ? null : "4" }) },
             { label: "In Stock", active: inStockOnly, onClick: () => patchParams({ stock: inStockOnly ? null : "1" }) },
           ].map((q) => (

@@ -10,8 +10,8 @@ import { Icon } from "./icons";
 
 const quickLinks = [
   { name: "All Products", href: "/shop" },
-  { name: "Flash Deals", href: "/shop?flash=1" },
-  { name: "On Sale", href: "/shop?sale=1" },
+  { name: "Trending Now", href: "/shop?tag=Trending+Now" },
+  { name: "Staff Picks", href: "/shop?tag=Staff+Picks" },
 ];
 
 export function CartDrawer() {

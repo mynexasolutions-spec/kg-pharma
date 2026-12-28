@@ -17,9 +17,9 @@ const link = "flex items-center justify-between rounded-xl px-3 py-2.5 text-sm f
 
 const quickShop = [
   { name: "All Products", href: "/shop", badge: "All" },
-  { name: "Flash Deals", href: "/shop?flash=1", badge: "Deals" },
-  { name: "On Sale", href: "/shop?sale=1", badge: "Sale" },
-  { name: "Top Rated", href: "/shop?tag=Top+Rated", badge: "Top" },
+  { name: "Trending Now", href: "/shop?tag=Trending+Now", badge: "Hot" },
+  { name: "Staff Picks", href: "/shop?tag=Staff+Picks", badge: "Picks" },
+  { name: "New Arrivals", href: "/shop?tag=New+Arrivals", badge: "New" },
 ];
 
 export function MobileMenu({ categories, promo }: { categories: Category[]; promo?: NavPromo }) {
@@ -174,7 +174,7 @@ export function MobileMenu({ categories, promo }: { categories: Category[]; prom
       {(promo?.bundlePercent || promo?.offerPercent) && (
         <div className="border-t border-pine/10 bg-white p-3.5">
           <Link
-            href={promo.bundlePercent ? "/shop/bundles" : "/shop?sale=1"}
+            href={promo.bundlePercent ? "/shop/bundles" : "/shop"}
             onClick={closeMenu}
             className="flex w-full items-center justify-between gap-3 rounded-2xl border border-leaf/15 bg-linear-to-r from-mint via-[#f7fff9] to-cream p-3.5 transition-colors active:scale-[0.99]"
           >

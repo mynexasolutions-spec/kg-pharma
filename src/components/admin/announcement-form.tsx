@@ -81,7 +81,7 @@ export function AnnouncementForm({
                 onChange={(e) => setText(e.target.value)}
                 maxLength={250}
                 rows={3}
-                placeholder="e.g. Free delivery on orders over $50 · Use WELCOME25 for 25% off your first order!"
+                placeholder="e.g. Free delivery on orders over ₹499 · Use WELCOME25 for 25% off your first order!"
                 className="field mt-1.5 block w-full rounded-xl border border-pine/20 bg-white p-3 text-sm font-normal leading-relaxed text-pine shadow-2xs transition focus:border-pine focus:ring-3 focus:ring-pine/10 focus:outline-none sm:text-base"
               />
             </label>

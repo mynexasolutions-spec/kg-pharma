@@ -16,7 +16,7 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
 
   return (
     <div className="relative">
-      <div className="relative mx-auto flex aspect-[4/3] w-full max-w-[560px] items-center justify-center overflow-hidden p-5 sm:aspect-square sm:p-8">
+      <div className="relative mx-auto flex aspect-square w-full max-w-[560px] items-center justify-center overflow-hidden p-5 sm:p-8">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeSrc ?? "empty"}

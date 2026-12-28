@@ -43,8 +43,8 @@ export const resources: Record<string, Resource> = {
       { name: "name", label: "Name", type: "text", max: 150, required: true, wide: true },
       { name: "category_id", label: "Category", type: "category", required: true },
       { name: "slug", label: "Web address", type: "slug", max: 100, hint: "Leave empty to make one from the name" },
-      { name: "price", label: "Price ($)", type: "money", min: 1, required: true },
-      { name: "was", label: "Price before discount ($)", type: "money", min: 1, hint: "Shows a sale badge. Leave empty for no discount" },
+      { name: "price", label: "Price (₹)", type: "money", min: 1, required: true },
+      { name: "was", label: "Price before discount (₹)", type: "money", min: 1, hint: "Shows a sale badge. Leave empty for no discount" },
       { name: "stock", label: "Stock", type: "number", min: 0, max: 1_000_000, required: true, hint: "Goes down with each order" },
       position,
       { name: "images", label: "Pictures", type: "images", max: 8, wide: true, hint: "The first one is the main picture. Square pictures look best" },
@@ -75,7 +75,7 @@ export const resources: Record<string, Resource> = {
     fields: [
       { name: "code", label: "Code", type: "code", max: 30, required: true, hint: "Letters, numbers, - and _" },
       { name: "percent", label: "Discount (%)", type: "number", min: 1, max: 100, required: true },
-      { name: "min_subtotal", label: "Minimum order ($)", type: "money", min: 0, required: true },
+      { name: "min_subtotal", label: "Minimum order (₹)", type: "money", min: 0, required: true },
       { name: "max_uses", label: "Total uses allowed", type: "number", min: 1, max: 1_000_000, hint: "Leave empty for no limit" },
       { name: "expires_at", label: "Last day", type: "date", hint: "Leave empty to keep it running" },
       { name: "first_order_only", label: "First order only", type: "boolean", hint: "Checked by account and phone number" },
@@ -121,8 +121,8 @@ export const settingsGroups: Group[] = [
   {
     title: "Delivery",
     fields: [
-      { name: "shipping_fee", label: "Delivery fee ($)", type: "money", min: 0, required: true },
-      { name: "free_over", label: "Free delivery over ($)", type: "money", min: 0, required: true },
+      { name: "shipping_fee", label: "Delivery fee (₹)", type: "money", min: 0, required: true },
+      { name: "free_over", label: "Free delivery over (₹)", type: "money", min: 0, required: true },
       { name: "cities", label: "Cities you deliver to", type: "lines", max: 200, required: true, wide: true, hint: "One on each line" },
     ],
   },

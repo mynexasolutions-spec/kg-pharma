@@ -15,7 +15,7 @@ function scale(max: number) {
   return [1, 2, 2.5, 5, 10].map((m) => m * unit).find((s) => s >= step)! * 4;
 }
 
-const short = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 1 })}`;
+const short = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", { notation: "compact", maximumFractionDigits: 1 })}`;
 
 export function SalesChart({ days }: { days: Day[] }) {
   const [active, setActive] = useState<number | null>(null);

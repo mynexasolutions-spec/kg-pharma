@@ -55,8 +55,8 @@ export function WishlistView({ products }: { products: Product[] }) {
           <Link href="/shop" className={`${button.primary} w-full sm:w-auto`}>
             Browse all products
           </Link>
-          <Link href="/shop?flash=1" className={`${button.outline} h-12 w-full px-6 sm:w-auto`}>
-            Flash Deals
+          <Link href="/shop?tag=Trending+Now" className={`${button.outline} h-12 w-full px-6 sm:w-auto`}>
+            Trending Now
           </Link>
         </div>
       </motion.div>
