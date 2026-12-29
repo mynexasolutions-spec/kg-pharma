@@ -14,17 +14,38 @@ function initials(name: string) {
   return parts.slice(0, 2).map((p) => p[0]!.toUpperCase()).join("") || "OR";
 }
 
-function PaymentPill({ paid, status }: { paid: boolean; status: OrderStatus }) {
+function PaymentPill({
+  paid,
+  status,
+  paymentMethod,
+  paymentRef,
+}: {
+  paid: boolean;
+  status: OrderStatus;
+  paymentMethod?: "cod" | "prepaid";
+  paymentRef?: string;
+}) {
   if (paid) {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-[#e3f9ec] px-2.5 py-0.5 text-xs font-semibold text-pine">
         <span className="size-1.5 rounded-full bg-leaf" aria-hidden="true" />
-        Paid
+        {paymentMethod === "prepaid" ? "Prepaid · Paid" : "Paid"}
       </span>
     );
   }
   if (status === "cancelled") {
     return <span className="inline-flex items-center rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-xs font-medium text-[#64748b]">None</span>;
+  }
+  if (paymentMethod === "prepaid") {
+    return (
+      <span
+        title={paymentRef ? `UTR/Ref: ${paymentRef}` : undefined}
+        className="inline-flex items-center gap-1 rounded-full bg-[#e0f2fe] px-2.5 py-0.5 text-xs font-semibold text-[#075985]"
+      >
+        <span className="size-1.5 rounded-full bg-[#0284c7]" aria-hidden="true" />
+        Prepaid{paymentRef ? ` · ${paymentRef}` : ""}
+      </span>
+    );
   }
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-[#fff4de] px-2.5 py-0.5 text-xs font-semibold text-[#854d0e]">
@@ -144,7 +165,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
                   </td>
                   <td className="whitespace-nowrap text-xs text-pine/75 sm:text-sm">{formatDateTime(o.created_at)}</td>
                   <td className="whitespace-nowrap">
-                    <PaymentPill paid={o.paid} status={o.status} />
+                    <PaymentPill paid={o.paid} status={o.status} paymentMethod={o.payment_method} paymentRef={o.payment_ref} />
                   </td>
                   <td>
                     <StatusBadge status={o.status} />
@@ -191,7 +212,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
                   </div>
 
                   <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-mist/70 px-3 py-2">
-                    <PaymentPill paid={o.paid} status={o.status} />
+                    <PaymentPill paid={o.paid} status={o.status} paymentMethod={o.payment_method} paymentRef={o.payment_ref} />
                     <div className="flex items-center gap-1.5">
                       <b className="text-base tabular-nums text-pine-deep">{money(o.total)}</b>
                       <span aria-hidden="true" className="text-xs font-bold text-leaf">→</span>

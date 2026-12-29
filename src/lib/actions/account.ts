@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { z } from "zod";
-import { safePath } from "../format";
+import { digits, safePath } from "../format";
 import { authClient, getUser } from "../server/auth";
 import { db } from "../server/db";
 import { deleteFromImageKit, uploadToImageKit } from "../server/imagekit";
@@ -23,31 +23,134 @@ export async function uploadShopPhoto(form: FormData): Promise<{ image: StoredIm
 
 export async function signIn(form: FormData): Promise<Result> {
   const { data, error } = v.readForm(form, {
-    email: v.email,
+    email: z.string().trim().min(1, "Enter your email or contact number.").max(200),
     password: z.string().min(1, "Enter your password.").max(200),
     next: z.string(),
   });
   if (error !== undefined) return { error };
-  if (!(await allow("login", 10, 900, data.email))) return tooMany;
+
+  const identifier = data.email.trim();
+  let loginEmail = "";
+
+  if (identifier.includes("@")) {
+    const parsed = v.email.safeParse(identifier);
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Enter a valid email address." };
+    loginEmail = parsed.data;
+  } else {
+    const tail = digits(identifier).slice(-10);
+    if (tail.length < 7) return { error: "Enter a valid email address or contact number." };
+    if (!(await allow("login", 10, 900, tail))) return tooMany;
+    const { data: candidates } = await db()
+      .from("profiles")
+      .select("id, phone, account_type")
+      .ilike("phone", `%${tail.slice(-4)}%`)
+      .limit(20)
+      .overrideTypes<{ id: string; phone: string; account_type: string }[], { merge: false }>();
+    const matched = (candidates ?? []).filter((p) => digits(p.phone).slice(-10) === tail);
+    const picked = matched.find((p) => p.account_type === "consumer") ?? matched[0];
+    if (!picked) return { error: "That contact number and password do not match." };
+    const authUser = await db().auth.admin.getUserById(picked.id);
+    if (authUser.error || !authUser.data.user?.email) {
+      return { error: "That contact number and password do not match." };
+    }
+    loginEmail = authUser.data.user.email;
+  }
+
+  if (!(await allow("login", 10, 900, loginEmail))) return tooMany;
   const { data: session, error: failed } = await (
     await authClient()
-  ).auth.signInWithPassword({ email: data.email, password: data.password });
+  ).auth.signInWithPassword({ email: loginEmail, password: data.password });
   if (failed)
     return {
       error:
         failed.status === 429
           ? tooMany.error
-          : "That email and password do not match.",
+          : "That email/contact and password do not match.",
     };
   const next = safePath(data.next, "/account");
   if (next !== "/account") return { url: next };
   // Admins who were not heading anywhere in particular start in the dashboard.
   const { data: profile } = await db()
     .from("profiles")
-    .select("role")
+    .select("role, account_type")
     .eq("id", session.user.id)
-    .maybeSingle<{ role: string }>();
-  return { url: profile?.role === "admin" ? "/admin" : next };
+    .maybeSingle<{ role: string; account_type: string }>();
+  if (profile?.role === "admin") return { url: "/admin" };
+  if (profile?.account_type === "consumer") return { url: "/my-work" };
+  return { url: next };
+}
+
+export async function registerConsumer(form: FormData): Promise<Result> {
+  const { data, error } = v.readForm(form, {
+    name: v.name,
+    street: v.shopAddress,
+    phone: v.phone,
+    email: v.optionalEmail,
+    password: v.password,
+    next: z.string(),
+  });
+  if (error !== undefined) return { error };
+  if (!(await allow("consumer_signup", 8, 3600))) return tooMany;
+
+  const tail = digits(data.phone).slice(-10);
+  const { data: existing } = await db()
+    .from("profiles")
+    .select("id, phone")
+    .eq("account_type", "consumer")
+    .ilike("phone", `%${tail.slice(-4)}%`)
+    .limit(20)
+    .overrideTypes<{ id: string; phone: string }[], { merge: false }>();
+  if ((existing ?? []).some((p) => digits(p.phone).slice(-10) === tail)) {
+    return { error: "A consumer account with this contact number already exists. Please sign in." };
+  }
+
+  const authEmail =
+    data.email || `consumer-${tail}-${crypto.randomUUID().slice(0, 8)}@consumer.kgpharma.local`;
+
+  const created = await db().auth.admin.createUser({
+    email: authEmail,
+    password: data.password,
+    email_confirm: true,
+    user_metadata: {
+      name: data.name,
+      phone: data.phone,
+      street: data.street,
+      account_type: "consumer",
+    },
+  });
+  if (created.error) {
+    if (created.error.code === "email_exists") {
+      return { error: "There is already an account with that email. Try signing in." };
+    }
+    if (created.error.code === "weak_password") {
+      return { error: "Please choose a stronger password." };
+    }
+    console.error("Consumer signup failed", created.error.code);
+    return { error: "We could not create your consumer account. Please try again." };
+  }
+
+  const { error: profileError } = await db()
+    .from("profiles")
+    .update({
+      email: data.email,
+      name: data.name,
+      phone: data.phone,
+      street: data.street,
+      account_type: "consumer",
+      consumer_approved: false,
+    })
+    .eq("id", created.data.user.id);
+
+  if (profileError) {
+    console.error("Consumer profile update failed", profileError.code);
+    await db().auth.admin.deleteUser(created.data.user.id);
+    return { error: "We could not save your registration details. Please try again." };
+  }
+
+  const { error: failed } = await (
+    await authClient()
+  ).auth.signInWithPassword({ email: authEmail, password: data.password });
+  return { url: failed ? "/my-work" : safePath(data.next, "/my-work") };
 }
 
 export async function signUp(form: FormData): Promise<Result> {
@@ -113,6 +216,67 @@ export async function signUp(form: FormData): Promise<Result> {
     console.error("Profile update on sign up failed", profileError.code);
     await db().auth.admin.deleteUser(created.data.user.id);
     return { error: "We could not save your shop details. Please try again." };
+  }
+
+  const { error: failed } = await (
+    await authClient()
+  ).auth.signInWithPassword({ email: data.email, password: data.password });
+  return { url: failed ? "/login" : safePath(data.next, "/account") };
+}
+
+export async function registerDoctor(form: FormData): Promise<Result> {
+  const { data, error } = v.readForm(form, {
+    clinic_name: v.clinicName,
+    doctor_name: v.doctorName,
+    street: v.shopAddress,
+    phone: v.phone,
+    email: v.email,
+    password: v.password,
+    next: z.string(),
+  });
+  if (error !== undefined) return { error };
+  if (!(await allow("signup", 8, 3600))) return tooMany;
+
+  const created = await db().auth.admin.createUser({
+    email: data.email,
+    password: data.password,
+    email_confirm: true,
+    user_metadata: {
+      name: data.doctor_name,
+      phone: data.phone,
+      street: data.street,
+      clinic_name: data.clinic_name,
+      doctor_name: data.doctor_name,
+      account_type: "doctor",
+    },
+  });
+  if (created.error) {
+    if (created.error.code === "email_exists") {
+      return { error: "There is already an account with that email. Try signing in." };
+    }
+    if (created.error.code === "weak_password") {
+      return { error: "Please choose a stronger password." };
+    }
+    console.error("Doctor sign up failed", created.error.code);
+    return { error: "We could not create the doctor account. Please try again." };
+  }
+
+  const { error: profileError } = await db()
+    .from("profiles")
+    .update({
+      name: data.doctor_name,
+      phone: data.phone,
+      street: data.street,
+      clinic_name: data.clinic_name,
+      doctor_name: data.doctor_name,
+      account_type: "doctor",
+    })
+    .eq("id", created.data.user.id);
+
+  if (profileError) {
+    console.error("Doctor profile update failed", profileError.code);
+    await db().auth.admin.deleteUser(created.data.user.id);
+    return { error: "We could not save your clinic details. Please try again." };
   }
 
   const { error: failed } = await (
@@ -193,6 +357,8 @@ export async function saveProfile(form: FormData): Promise<Result> {
     note: z.string().trim().max(500),
     shop_name: z.string().trim().max(150),
     shop_owner_name: z.string().trim().max(100),
+    clinic_name: z.string().trim().max(150),
+    doctor_name: z.string().trim().max(100),
     licence_no_1: z.string().trim().max(80),
     licence_no_2: v.optionalLicenceNo,
     gst_number: v.optionalGst,

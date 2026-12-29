@@ -15,8 +15,9 @@ const quickLinks = [
 ];
 
 export function CartDrawer() {
-  const { cart, promo, cartOpen } = useStore();
+  const { cart, promo, cartOpen, user } = useStore();
   const count = cartCount(cart);
+  const isConsumer = user?.account_type === "consumer";
 
   return (
     <Drawer
@@ -89,7 +90,7 @@ export function CartDrawer() {
               </Link>
             </div>
             <p className="mt-2.5 text-center text-[11px] text-pine/60">
-              Fast doorstep delivery · Cash on delivery available
+              {isConsumer ? "Consumer Portal · Prepaid orders only (No COD)" : "Fast doorstep delivery · Cash on delivery available"}
             </p>
           </div>
         </>

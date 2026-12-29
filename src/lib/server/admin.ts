@@ -397,11 +397,11 @@ export async function getStats(timeZone: string): Promise<Stats> {
   return must(await db().rpc("admin_stats", { p_timezone: timeZone })) as Stats;
 }
 
-export type OrderRow = Pick<Order, "id" | "number" | "status" | "paid" | "total" | "name" | "phone" | "city" | "created_at">;
+export type OrderRow = Pick<Order, "id" | "number" | "status" | "paid" | "payment_method" | "payment_ref" | "order_source" | "total" | "name" | "phone" | "city" | "created_at">;
 
 export async function listOrders(q: string, status: string, page: number, size = PAGE_SIZE) {
   await requireAdmin();
-  let query = db().from("orders").select("id, number, status, paid, total, name, phone, city, created_at", { count: "exact" });
+  let query = db().from("orders").select("id, number, status, paid, payment_method, payment_ref, order_source, total, name, phone, city, created_at", { count: "exact" });
   if (status) query = query.eq("status", status);
   if (q) {
     const phone = q.replace(/\D/g, "");
@@ -442,11 +442,15 @@ export type CustomerRow = {
   city: string;
   shop_name: string;
   shop_owner_name: string;
+  clinic_name: string;
+  doctor_name: string;
   licence_no_1: string;
   licence_no_2: string;
   gst_number: string;
   licence_photo: StoredImage | null;
   shop_photo: StoredImage | null;
+  account_type: "shop" | "doctor" | "consumer";
+  consumer_approved: boolean;
   role: "customer" | "admin";
   created_at: string;
   orders: number;
@@ -482,7 +486,7 @@ export async function listCustomers(q: string, page: number, filter: CustomerFil
   const [from, to] = range(page);
   let query = db()
     .from("profiles")
-    .select("id, name, email, phone, street, city, shop_name, shop_owner_name, licence_no_1, licence_no_2, gst_number, licence_photo, shop_photo, role, created_at", { count: "exact" })
+    .select("id, name, email, phone, street, city, shop_name, shop_owner_name, clinic_name, doctor_name, licence_no_1, licence_no_2, gst_number, licence_photo, shop_photo, account_type, consumer_approved, role, created_at", { count: "exact" })
     .eq("role", filter);
   if (q) {
     query = query.or([
@@ -491,6 +495,8 @@ export async function listCustomers(q: string, page: number, filter: CustomerFil
       `phone.ilike."%${q}%"`,
       `shop_name.ilike."%${q}%"`,
       `shop_owner_name.ilike."%${q}%"`,
+      `clinic_name.ilike."%${q}%"`,
+      `doctor_name.ilike."%${q}%"`,
       `licence_no_1.ilike."%${q}%"`,
       `licence_no_2.ilike."%${q}%"`,
       `gst_number.ilike."%${q}%"`,
@@ -583,6 +589,57 @@ export async function getAllSettings() {
   await connection();
   await requireAdmin();
   return must(await db().from("settings").select("data").eq("id", 1).single<{ data: Values }>()).data;
+}
+
+export type ConsumerApprovalFilter = "" | "pending" | "approved";
+
+export type ConsumerAccountRow = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  street: string;
+  city: string;
+  consumer_approved: boolean;
+  created_at: string;
+};
+
+export async function consumerApprovalCounts(): Promise<{ all: number; pending: number; approved: number }> {
+  await requireAdmin();
+  const [allRes, pendingRes, approvedRes] = await Promise.all([
+    db().from("profiles").select("id", { count: "exact", head: true }).eq("account_type", "consumer"),
+    db().from("profiles").select("id", { count: "exact", head: true }).eq("account_type", "consumer").eq("consumer_approved", false),
+    db().from("profiles").select("id", { count: "exact", head: true }).eq("account_type", "consumer").eq("consumer_approved", true),
+  ]);
+  if (allRes.error || pendingRes.error || approvedRes.error) {
+    throw new Error("Could not load consumer registration counts.");
+  }
+  return {
+    all: allRes.count ?? 0,
+    pending: pendingRes.count ?? 0,
+    approved: approvedRes.count ?? 0,
+  };
+}
+
+export async function listConsumerAccounts(q: string, filter: ConsumerApprovalFilter, page: number) {
+  await requireAdmin();
+  const [from, to] = range(page);
+  let query = db()
+    .from("profiles")
+    .select("id, name, email, phone, street, city, consumer_approved, created_at", { count: "exact" })
+    .eq("account_type", "consumer");
+  if (filter === "pending") query = query.eq("consumer_approved", false);
+  else if (filter === "approved") query = query.eq("consumer_approved", true);
+  if (q) {
+    query = query.or([`name.ilike."%${q}%"`, `phone.ilike."%${q}%"`, `street.ilike."%${q}%"`, `email.ilike."%${q}%"`].join());
+  }
+  const { data, count, error } = await query
+    .order("consumer_approved")
+    .order("created_at", { ascending: false })
+    .range(from, to)
+    .overrideTypes<ConsumerAccountRow[], { merge: false }>();
+  if (error && error.code !== "PGRST103") throw new Error("Could not load consumer registrations.");
+  return { rows: data ?? [], total: count ?? 0 };
 }
 
 export type MyWorkFilter = "" | MyWorkStatus;

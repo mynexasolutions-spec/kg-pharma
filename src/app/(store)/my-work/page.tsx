@@ -3,17 +3,17 @@ import { MyWorkView } from "@/components/my-work-view";
 import { PageBody, PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = {
-  title: "My Work",
-  description: "Submit your name and mobile number for approval and retail medicine courier dispatch.",
+  title: "MY WORK · Consumer Portal",
+  description: "Direct consumer registration portal. Submit your Name, Address & Contact No. for admin approval to place prepaid orders.",
 };
 
 export default function MyWorkPage() {
   return (
     <>
       <PageHeader
-        title="My Work"
-        intro="Submit your name and mobile number for approval so we can assign our courier partner and send your retail medicines."
-        trail={[{ name: "My Work", href: "/my-work" }]}
+        title="MY WORK"
+        intro="Direct Consumer Portal — register with your Name, Address & Contact No. Once approved by admin, you can place Prepaid orders (No COD)."
+        trail={[{ name: "MY WORK", href: "/my-work" }]}
       />
       <PageBody>
         <MyWorkView />

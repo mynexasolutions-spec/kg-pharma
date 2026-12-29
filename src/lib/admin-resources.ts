@@ -124,6 +124,8 @@ export const settingsGroups: Group[] = [
       { name: "shipping_fee", label: "Delivery fee (₹)", type: "money", min: 0, required: true },
       { name: "free_over", label: "Free delivery over (₹)", type: "money", min: 0, required: true },
       { name: "cities", label: "Cities you deliver to", type: "lines", max: 200, required: true, wide: true, hint: "One on each line" },
+      { name: "upi_id", label: "Prepaid UPI ID (for Consumer Portal)", type: "text", max: 120, hint: "Shown on checkout when Consumer Portal users place prepaid orders" },
+      { name: "payment_note", label: "Prepaid payment instructions", type: "text", max: 300, wide: true, hint: "Optional instructions shown above the UTR / reference input" },
     ],
   },
   {

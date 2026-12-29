@@ -54,7 +54,7 @@ const groups: { title: string; links: readonly { title: string; href: string; ic
   {
     title: "People",
     links: [
-      { title: "My Work", href: "/admin/my-work", icon: "mywork" },
+      { title: "MY WORK", href: "/admin/my-work", icon: "mywork" },
       { title: "Customers", href: "/admin/customers", icon: "customers" },
       { title: "Product Reviews", href: "/admin/reviews", icon: "reviews" },
       { title: "Messages", href: "/admin/messages", icon: "messages" },

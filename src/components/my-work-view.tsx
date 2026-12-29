@@ -1,17 +1,18 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
-import { lookupMyWorkStatus, submitMyWork, type MyWorkStatusView } from "@/lib/actions/shop";
+import { registerConsumer, signIn, signOut } from "@/lib/actions/account";
+import { lookupMyWorkStatus, type MyWorkStatusView } from "@/lib/actions/shop";
 import { formatDateTime } from "@/lib/format";
+import { syncSession, useStore } from "@/lib/store";
 import { myWorkStatusLabels, type MyWorkStatus } from "@/lib/types";
 import { button } from "@/lib/ui";
 import { useSubmit } from "@/lib/use-submit";
-import { Field, phoneProps } from "./field";
+import { Field, PasswordField, phoneProps } from "./field";
 import { FormMessage } from "./form-message";
 import { Icon } from "./icons";
-
-const area =
-  "field mt-1.5 block w-full rounded-xl border border-pine/25 bg-white p-3.5 text-base font-normal text-pine shadow-2xs transition placeholder:text-pine/40 focus:border-pine focus:ring-3 focus:ring-pine/10 focus:outline-none sm:text-[17px]";
 
 const statusTone: Record<MyWorkStatus, string> = {
   pending: "bg-[#fff4de] text-[#854d0e] ring-1 ring-[#f59e0b]/25",
@@ -21,21 +22,43 @@ const statusTone: Record<MyWorkStatus, string> = {
 };
 
 const steps = [
-  { n: "1", title: "Submit Name & Mobile", text: "Enter your name and mobile number (plus optional address or medicine note)." },
-  { n: "2", title: "Admin Approval", text: "We review and approve your request for retail medicine dispatch." },
-  { n: "3", title: "Courier Partner Assigned", text: "Our courier partner and tracking details are added right to your request." },
+  {
+    n: "1",
+    title: "Consumer Registration",
+    text: "Direct consumers register with Name, Address, Contact No., and a password.",
+  },
+  {
+    n: "2",
+    title: "Admin Approval",
+    text: "Admin reviews and approves your consumer account before ordering is unlocked.",
+  },
+  {
+    n: "3",
+    title: "Prepaid Orders Only (No COD)",
+    text: "Once approved, Consumer Portal orders are accepted via Prepaid payment only.",
+  },
 ];
 
 export function MyWorkView() {
-  const [lastPhone, setLastPhone] = useState("");
+  const router = useRouter();
+  const { ready, user } = useStore();
+  const [authTab, setAuthTab] = useState<"register" | "login">("register");
+  const [signingOut, setSigningOut] = useState(false);
+
   const [lookupPending, startLookup] = useTransition();
   const [lookupError, setLookupError] = useState("");
   const [lookupRows, setLookupRows] = useState<MyWorkStatusView[] | null>(null);
 
-  const { pending, result, onSubmit } = useSubmit(submitMyWork, (_, form) => {
-    const submittedPhone = String(new FormData(form).get("phone") ?? "").trim();
-    if (submittedPhone) setLastPhone(submittedPhone);
+  const regForm = useSubmit(registerConsumer, async (_, form) => {
     form.reset();
+    await syncSession();
+    router.refresh();
+  });
+
+  const loginForm = useSubmit(signIn, async (_, form) => {
+    form.reset();
+    await syncSession();
+    router.refresh();
   });
 
   const handleLookup = (event: FormEvent<HTMLFormElement>) => {
@@ -57,104 +80,277 @@ export function MyWorkView() {
     });
   };
 
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    await signOut();
+    await syncSession();
+    setSigningOut(false);
+    router.refresh();
+  };
+
+  const isConsumer = ready && user?.account_type === "consumer";
+
   return (
     <div className="grid items-start gap-6 pb-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8">
-      {/* Left: Submit Name & Mobile Form */}
-      <section aria-labelledby="my-work-form-title" className="rounded-3xl border border-pine/12 bg-white p-5 shadow-[0_1px_2px_rgb(2_79_58/0.04),0_18px_42px_-22px_rgba(1,60,44,0.2)] sm:p-8">
-        <div className="flex items-start gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-mint text-leaf ring-1 ring-leaf/15" aria-hidden="true">
-            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 7h11v9H3V7Zm11 3h4l3 3v3h-7v-6Zm-7.5 8a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
-            </svg>
-          </span>
+      {/* Left: Consumer Portal Status (when signed in as Consumer) OR Consumer Registration / Login */}
+      <section
+        aria-labelledby="my-work-portal-title"
+        className="rounded-3xl border border-pine/12 bg-white p-5 shadow-[0_1px_2px_rgb(2_79_58/0.04),0_18px_42px_-22px_rgba(1,60,44,0.2)] sm:p-8"
+      >
+        {isConsumer && user ? (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-pine/10 pb-4">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1 text-xs font-bold text-leaf ring-1 ring-leaf/20">
+                  Direct Consumer Portal
+                </span>
+                <h2 id="my-work-portal-title" className="mt-2 text-xl font-bold tracking-tight text-pine-deep sm:text-2xl">
+                  Welcome, {user.name || "Consumer"}
+                </h2>
+              </div>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                  user.consumer_approved
+                    ? "bg-[#e3f9ec] text-pine ring-1 ring-leaf/25"
+                    : "bg-[#fff4de] text-[#854d0e] ring-1 ring-[#f59e0b]/30"
+                }`}
+              >
+                <span
+                  className={`size-2 rounded-full ${user.consumer_approved ? "bg-leaf" : "bg-amber"}`}
+                  aria-hidden="true"
+                />
+                {user.consumer_approved ? "Approved for Ordering" : "Pending Admin Approval"}
+              </span>
+            </div>
+
+            {user.consumer_approved ? (
+              <div className="rounded-2xl border border-leaf/25 bg-mint/70 p-4 text-sm text-pine-deep">
+                <p className="font-bold text-pine">Your consumer account is approved!</p>
+                <p className="mt-1 text-xs leading-relaxed text-pine/80 sm:text-sm">
+                  You can now place orders from the Consumer Portal. Please note: <b>Cash on Delivery (COD) is not available</b> — only <b>Prepaid orders</b> are accepted.
+                </p>
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-amber/35 bg-cream p-4 text-sm text-[#78350f]">
+                <p className="font-bold">Waiting for Admin Approval</p>
+                <p className="mt-1 text-xs leading-relaxed sm:text-sm">
+                  Your registration has been submitted. Once the admin approves your account, ordering will be unlocked (Prepaid only — no COD).
+                </p>
+              </div>
+            )}
+
+            <dl className="grid gap-3 rounded-2xl border border-pine/10 bg-mist/60 p-4 text-sm sm:grid-cols-2">
+              <div>
+                <dt className="text-xs font-semibold text-pine/60">Name</dt>
+                <dd className="font-bold text-pine-deep">{user.name || "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold text-pine/60">Contact No.</dt>
+                <dd className="font-bold text-pine-deep">{user.phone || "—"}</dd>
+              </div>
+              <div className="sm:col-span-2">
+                <dt className="text-xs font-semibold text-pine/60">Address</dt>
+                <dd className="font-medium text-pine-deep">{user.street || "—"}</dd>
+              </div>
+              {user.email && (
+                <div className="sm:col-span-2">
+                  <dt className="text-xs font-semibold text-pine/60">Email</dt>
+                  <dd className="font-medium text-pine-deep">{user.email}</dd>
+                </div>
+              )}
+            </dl>
+
+            <div className="flex flex-wrap items-center gap-3">
+              {user.consumer_approved && (
+                <Link href="/shop" className={`${button.primary} h-11 px-6`}>
+                  <span>Browse Medicines</span>
+                  <Icon name="arrow" className="size-4" />
+                </Link>
+              )}
+              <Link href="/account#orders" className={`${button.outline} h-11 border-pine/25 px-5`}>
+                My Orders
+              </Link>
+              <button
+                type="button"
+                disabled={signingOut}
+                onClick={handleSignOut}
+                className="ml-auto h-11 rounded-full px-4 text-xs font-semibold text-[#8c1d13] transition hover:bg-[#fdecea] sm:text-sm"
+              >
+                {signingOut ? "Signing out…" : "Sign Out"}
+              </button>
+            </div>
+          </div>
+        ) : (
           <div>
-            <h2 id="my-work-form-title" className="text-xl font-bold tracking-tight text-pine-deep sm:text-2xl">
-              Retail Dispatch Request
-            </h2>
-            <p className="mt-1 text-xs text-pine/70 sm:text-sm">
-              Enter your name and mobile number. Once approved, we assign a courier partner for your delivery.
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1 text-xs font-bold text-leaf ring-1 ring-leaf/20">
+                  Direct Consumer Portal
+                </span>
+                <h2 id="my-work-portal-title" className="mt-2 text-xl font-bold tracking-tight text-pine-deep sm:text-2xl">
+                  {authTab === "register" ? "Consumer Registration" : "Consumer Sign In"}
+                </h2>
+                <p className="mt-1 text-xs text-pine/70 sm:text-sm">
+                  {authTab === "register"
+                    ? "Enter your Name, Address & Contact No. to register. Orders unlock after admin approval (Prepaid only)."
+                    : "Sign in with your Contact No. or Email to check approval and place prepaid orders."}
+                </p>
+              </div>
+            </div>
+
+            <nav aria-label="Consumer portal mode" className="mt-4 grid grid-cols-2 rounded-xl bg-mist p-1 ring-1 ring-pine/10">
+              {[
+                { id: "register" as const, label: "Create Consumer Account" },
+                { id: "login" as const, label: "Consumer Sign In" },
+              ].map((t) => {
+                const active = authTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setAuthTab(t.id)}
+                    className={`h-10 rounded-lg text-xs font-semibold transition-colors sm:text-sm ${
+                      active ? "bg-pine text-white shadow-xs" : "text-pine/75 hover:text-pine-deep"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {authTab === "register" ? (
+              <form method="post" onSubmit={regForm.onSubmit} className="mt-5 grid gap-4">
+                <input type="hidden" name="next" value="/my-work" />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field
+                    label="Name"
+                    name="name"
+                    required
+                    maxLength={100}
+                    autoComplete="name"
+                    placeholder="Your full name"
+                  />
+                  <Field
+                    label="Contact No."
+                    name="phone"
+                    required
+                    placeholder="+91 98XXX XXXXX"
+                    {...phoneProps}
+                  />
+                </div>
+
+                <Field
+                  label="Address"
+                  name="street"
+                  required
+                  minLength={3}
+                  maxLength={300}
+                  autoComplete="street-address"
+                  placeholder="House / Flat, Street, Area, City & Pincode"
+                />
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field
+                    label="Email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                  />
+                  <PasswordField
+                    label="Password"
+                    name="password"
+                    required
+                    minLength={8}
+                    maxLength={72}
+                    autoComplete="new-password"
+                    placeholder="At least 8 characters"
+                  />
+                </div>
+
+                <FormMessage result={regForm.result} />
+
+                <button type="submit" disabled={regForm.pending} className={`${button.primary} h-12 w-full shadow-xs sm:w-fit sm:px-8`}>
+                  {regForm.pending ? "Registering…" : "Register Consumer Account"}
+                  {!regForm.pending && <Icon name="arrow" className="size-4" />}
+                </button>
+              </form>
+            ) : (
+              <form method="post" onSubmit={loginForm.onSubmit} className="mt-5 grid gap-4">
+                <input type="hidden" name="next" value="/my-work" />
+                <Field
+                  label="Contact No. or Email"
+                  name="email"
+                  required
+                  maxLength={200}
+                  placeholder="Enter your contact number or email"
+                />
+                <PasswordField
+                  label="Password"
+                  name="password"
+                  required
+                  maxLength={72}
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                />
+                <FormMessage result={loginForm.result} />
+                <button type="submit" disabled={loginForm.pending} className={`${button.primary} h-12 w-full shadow-xs sm:w-fit sm:px-8`}>
+                  {loginForm.pending ? "Signing in…" : "Sign In to MY WORK"}
+                  {!loginForm.pending && <Icon name="arrow" className="size-4" />}
+                </button>
+              </form>
+            )}
           </div>
-        </div>
-
-        <form method="post" onSubmit={onSubmit} className="mt-5 grid gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label="Your name"
-              name="name"
-              required
-              maxLength={100}
-              autoComplete="name"
-              placeholder="Enter full name"
-            />
-            <Field
-              label="Mobile number"
-              name="phone"
-              required
-              placeholder="+91 98XXX XXXXX"
-              {...phoneProps}
-            />
-          </div>
-
-          <Field
-            label="Delivery address"
-            name="address"
-            maxLength={300}
-            autoComplete="street-address"
-            placeholder="House/Shop, street, city & pincode"
-          />
-
-          <label className="block text-[15px] font-semibold text-pine-deep sm:text-base">
-            <span>
-              Medicine / Retail note <span className="font-normal text-pine/60">(optional)</span>
-            </span>
-            <textarea
-              name="medicine_note"
-              maxLength={500}
-              rows={3}
-              placeholder="Medicine names, quantity, or any delivery instruction..."
-              className={area}
-            />
-          </label>
-
-          <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-          <FormMessage result={result} />
-
-          <button type="submit" disabled={pending} className={`${button.primary} h-12 w-full shadow-xs sm:w-fit sm:px-8`}>
-            {pending ? "Submitting…" : "Submit for Approval"}
-            {!pending && <Icon name="arrow" className="size-4" />}
-          </button>
-        </form>
+        )}
       </section>
 
-      {/* Right: Check Status + How It Works */}
+      {/* Right: Portal Rules & Courier Status Lookup */}
       <div className="space-y-5">
+        <section aria-label="How MY WORK works" className="rounded-3xl border border-pine/10 bg-mist p-5 sm:p-6">
+          <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-leaf">Consumer Portal Rules</h3>
+          <ol className="mt-3.5 space-y-3.5">
+            {steps.map((s) => (
+              <li key={s.n} className="flex items-start gap-3">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-pine text-xs font-bold text-white">
+                  {s.n}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-pine-deep">{s.title}</p>
+                  <p className="text-xs leading-relaxed text-pine/75">{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-4 rounded-2xl border border-amber/30 bg-cream px-3.5 py-2.5 text-xs font-semibold text-[#78350f]">
+            Note: Cash on Delivery (COD) is disabled for all Consumer Portal accounts. Only Prepaid orders are accepted.
+          </div>
+        </section>
+
         <section aria-labelledby="my-work-status-title" className="rounded-3xl border border-pine/12 bg-white p-5 shadow-[0_1px_2px_rgb(2_79_58/0.04),0_14px_34px_-20px_rgba(1,60,44,0.16)] sm:p-6">
-          <h2 id="my-work-status-title" className="text-lg font-bold tracking-tight text-pine-deep sm:text-xl">
-            Check Approval &amp; Courier
+          <h2 id="my-work-status-title" className="text-base font-bold tracking-tight text-pine-deep sm:text-lg">
+            Check Courier Dispatch Status
           </h2>
           <p className="mt-1 text-xs text-pine/70 sm:text-sm">
-            Enter your mobile number to see if your request is approved and view your assigned courier partner.
+            Track any retail courier dispatch assigned to your mobile number.
           </p>
 
-          <form method="post" onSubmit={handleLookup} className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-end">
+          <form method="post" onSubmit={handleLookup} className="mt-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-end">
             <div className="min-w-0 flex-1">
               <Field
-                label="Mobile number"
+                label="Contact No."
                 name="phone"
                 required
-                key={lastPhone}
-                defaultValue={lastPhone}
-                placeholder="Enter submitted mobile number"
+                placeholder="Enter mobile number"
                 {...phoneProps}
               />
             </div>
             <button type="submit" disabled={lookupPending} className={`${button.primary} h-12 shrink-0 px-5`}>
-              {lookupPending ? "Checking…" : "Check Status"}
+              {lookupPending ? "Checking…" : "Check"}
             </button>
           </form>
 
-          {lookupError && <FormMessage result={{ error: lookupError }} className="mt-4" />}
+          {lookupError && <FormMessage result={{ error: lookupError }} className="mt-3" />}
 
           {lookupRows !== null && (
             <div className="mt-4 space-y-2.5">
@@ -199,38 +395,15 @@ export function MyWorkView() {
                         )}
                       </div>
                     )}
-
-                    {row.admin_note && (
-                      <p className="mt-2 text-xs text-pine/80">
-                        <b>Note:</b> {row.admin_note}
-                      </p>
-                    )}
                   </div>
                 ))
               ) : (
-                <p className="rounded-2xl border border-dashed border-pine/20 bg-mist/60 p-4 text-center text-xs text-pine/75 sm:text-sm">
-                  No request found for that mobile number yet.
+                <p className="rounded-2xl border border-dashed border-pine/20 bg-mist/60 p-4 text-center text-xs text-pine/75">
+                  No courier dispatch entry found for that number.
                 </p>
               )}
             </div>
           )}
-        </section>
-
-        <section aria-label="How My Work works" className="rounded-3xl border border-pine/10 bg-mist p-5 sm:p-6">
-          <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-leaf">How it works</h3>
-          <ol className="mt-3.5 space-y-3">
-            {steps.map((s) => (
-              <li key={s.n} className="flex items-start gap-3">
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-pine text-xs font-bold text-white">
-                  {s.n}
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-pine-deep">{s.title}</p>
-                  <p className="text-xs leading-relaxed text-pine/75">{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
         </section>
       </div>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { clearSampleRatings, setAdmin, setMessage, setOrderPaid, setOrderStatus, setReview } from "@/lib/actions/admin";
+import { clearSampleRatings, deleteCustomer, setAdmin, setConsumerApproval, setMessage, setOrderPaid, setOrderStatus, setReview } from "@/lib/actions/admin";
 import { orderStatuses, statusLabels, type OrderStatus } from "@/lib/types";
 import { button } from "@/lib/ui";
 import { ActionButton } from "./action-button";
@@ -55,6 +55,27 @@ export const RoleButton = ({ id, name, admin }: { id: string; name: string; admi
     className={small}
   >
     {admin ? "Remove Admin" : "Make Admin"}
+  </ActionButton>
+);
+
+export const ConsumerApproveButton = ({ id, name, approved }: { id: string; name: string; approved: boolean }) => (
+  <ActionButton
+    action={() => setConsumerApproval(id, !approved)}
+    confirm={approved ? `Revoke ordering approval for ${name}?` : `Approve consumer ${name} to place prepaid orders?`}
+    className={approved ? small : `${button.primary} h-9 px-4 text-xs sm:text-sm`}
+  >
+    {approved ? "Revoke Approval" : "Approve Consumer"}
+  </ActionButton>
+);
+
+export const DeleteCustomerButton = ({ id, name, onDeleted }: { id: string; name: string; onDeleted?: () => void }) => (
+  <ActionButton
+    action={() => deleteCustomer(id)}
+    confirm={`Delete customer "${name}"? Their account will be removed permanently (past orders will still be kept under Orders).`}
+    onDone={onDeleted}
+    className="inline-flex h-9 items-center justify-center rounded-full border border-[#8c1d13]/25 bg-[#fdecea]/60 px-3.5 text-xs font-semibold text-[#8c1d13] transition hover:bg-[#fdecea] sm:text-sm"
+  >
+    Delete
   </ActionButton>
 );
 

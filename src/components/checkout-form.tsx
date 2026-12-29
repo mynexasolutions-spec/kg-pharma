@@ -32,7 +32,17 @@ const icons = {
   note: <SvgIcon d="M6 4h9l4 4v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5.5A1.5 1.5 0 0 1 6 4Zm8 0v4h4M8.5 12h7M8.5 16h4.5" />,
 };
 
-export function CheckoutForm({ cities }: { cities: string[] }) {
+export function CheckoutForm({
+  cities,
+  upiId = "",
+  paymentNote = "",
+  supportPhone = "",
+}: {
+  cities: string[];
+  upiId?: string;
+  paymentNote?: string;
+  supportPhone?: string;
+}) {
   const { ready, user, city: savedCity, cart, promo } = useStore();
   const { quote, fresh, failed, count } = useQuote();
   const [done, setDone] = useState(false);
@@ -58,6 +68,8 @@ export function CheckoutForm({ cities }: { cities: string[] }) {
   if (count === 0) return <EmptyState title="Nothing to check out" text="Your cart is empty. Add a product first." />;
 
   const city = [savedCity, user?.city].find((c) => c && cities.includes(c)) ?? cities[0];
+  const isConsumer = user?.account_type === "consumer";
+  const consumerBlocked = isConsumer && !user?.consumer_approved;
 
   return (
     <motion.form
@@ -68,6 +80,25 @@ export function CheckoutForm({ cities }: { cities: string[] }) {
       onSubmit={onSubmit}
       className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8"
     >
+      {consumerBlocked && (
+        <div
+          role="alert"
+          className="rounded-3xl border border-amber/40 bg-cream p-5 text-sm text-[#78350f] lg:col-span-12"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <b className="block text-base font-bold">Consumer Registration Pending Approval</b>
+              <p className="mt-1 text-xs leading-relaxed sm:text-sm">
+                Your MY WORK consumer account has not been approved by the admin yet. You can place Prepaid orders as soon as your registration is approved.
+              </p>
+            </div>
+            <Link href="/my-work" className={`${button.primary} h-10 px-5 text-xs sm:text-sm`}>
+              View MY WORK Status
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Left: Contact, Delivery, Payment Steps */}
       <div className="space-y-5 lg:col-span-7 xl:col-span-8">
         {/* Step 1: Contact */}
@@ -137,28 +168,87 @@ export function CheckoutForm({ cities }: { cities: string[] }) {
 
         {/* Step 3: Payment */}
         <section aria-labelledby="payment-title" className="rounded-3xl border border-pine/10 bg-white p-5 shadow-[0_1px_2px_rgb(2_79_58/0.04)] sm:p-6">
-          <div className="flex items-center gap-3 border-b border-pine/8 pb-4">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-pine text-xs font-bold text-white">
-              3
-            </span>
-            <h2 id="payment-title" className="text-lg font-bold tracking-tight text-pine-deep sm:text-xl">
-              Payment method
-            </h2>
-          </div>
-          <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border-2 border-pine bg-mint/70 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-pine/8 pb-4">
             <div className="flex items-center gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-pine text-white" aria-hidden="true">
-                <Icon name="check" className="size-5" />
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-pine text-xs font-bold text-white">
+                3
               </span>
-              <div>
-                <b className="block text-sm font-bold text-pine-deep sm:text-base">Cash on delivery</b>
-                <span className="text-xs text-pine/75 sm:text-sm">Pay when your order arrives at your doorstep.</span>
-              </div>
+              <h2 id="payment-title" className="text-lg font-bold tracking-tight text-pine-deep sm:text-xl">
+                Payment method
+              </h2>
             </div>
-            <span className="hidden rounded-full bg-white px-3 py-1 text-xs font-bold text-pine sm:inline-block">
-              Selected
-            </span>
+            {isConsumer && (
+              <span className="rounded-full bg-[#fff4de] px-3 py-1 text-xs font-bold text-[#854d0e]">
+                COD Not Available · Prepaid Only
+              </span>
+            )}
           </div>
+
+          {isConsumer ? (
+            <div className="mt-4 space-y-4">
+              <input type="hidden" name="payment_method" value="prepaid" />
+              <div className="flex items-start justify-between gap-4 rounded-2xl border-2 border-pine bg-mint/70 p-4">
+                <div className="flex items-start gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-pine text-white" aria-hidden="true">
+                    <Icon name="check" className="size-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <b className="block text-sm font-bold text-pine-deep sm:text-base">Prepaid Payment Only (Consumer Portal)</b>
+                    <p className="mt-0.5 text-xs leading-relaxed text-pine/80 sm:text-sm">
+                      Cash on delivery is disabled for Consumer Portal orders. Pay via UPI / Online transfer and enter your Transaction / UTR Reference below.
+                    </p>
+                    {(upiId || paymentNote || supportPhone) && (
+                      <div className="mt-2.5 rounded-xl border border-pine/15 bg-white p-3 text-xs text-pine-deep sm:text-sm">
+                        {upiId && (
+                          <p>
+                            <b>UPI ID:</b> <span className="font-mono font-bold text-leaf">{upiId}</span>
+                          </p>
+                        )}
+                        {paymentNote && <p className="mt-1 text-pine/80">{paymentNote}</p>}
+                        {!upiId && supportPhone && (
+                          <p>
+                            Pay online and confirm on <b>{supportPhone}</b> before submitting.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <span className="hidden shrink-0 rounded-full bg-white px-3 py-1 text-xs font-bold text-pine sm:inline-block">
+                  Prepaid
+                </span>
+              </div>
+
+              <Field
+                label="Prepaid Payment / UTR / Transaction Reference No."
+                name="payment_ref"
+                required
+                minLength={4}
+                maxLength={100}
+                placeholder="Enter UPI / UTR / Transaction ID"
+                hint="Required for Consumer Portal prepaid orders."
+              />
+            </div>
+          ) : (
+            <>
+              <input type="hidden" name="payment_method" value="cod" />
+              <input type="hidden" name="payment_ref" value="" />
+              <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl border-2 border-pine bg-mint/70 p-4">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-pine text-white" aria-hidden="true">
+                    <Icon name="check" className="size-5" />
+                  </span>
+                  <div>
+                    <b className="block text-sm font-bold text-pine-deep sm:text-base">Cash on delivery</b>
+                    <span className="text-xs text-pine/75 sm:text-sm">Pay when your order arrives at your doorstep.</span>
+                  </div>
+                </div>
+                <span className="hidden rounded-full bg-white px-3 py-1 text-xs font-bold text-pine sm:inline-block">
+                  Selected
+                </span>
+              </div>
+            </>
+          )}
         </section>
       </div>
 
@@ -217,7 +307,7 @@ export function CheckoutForm({ cities }: { cities: string[] }) {
 
         <motion.button
           type="submit"
-          disabled={pending || !fresh || !quote?.ok || !!quote.promoError}
+          disabled={pending || consumerBlocked || !fresh || !quote?.ok || !!quote.promoError}
           whileTap={pending ? undefined : { scale: 0.985 }}
           className={`${button.buy} mt-4 h-13 w-full text-base font-bold shadow-xs`}
         >
@@ -226,9 +316,11 @@ export function CheckoutForm({ cities }: { cities: string[] }) {
               <span className="size-4 animate-spin rounded-full border-2 border-pine-deep border-t-transparent" aria-hidden="true" />
               <span>Placing Order…</span>
             </span>
+          ) : consumerBlocked ? (
+            <span>Awaiting Admin Approval</span>
           ) : (
             <span className="inline-flex items-center gap-2">
-              <span>Place Order</span>
+              <span>{isConsumer ? "Place Prepaid Order" : "Place Order"}</span>
               {quote && <span className="tabular-nums">· {money(quote.total)}</span>}
               <Icon name="arrow" className="size-4" />
             </span>

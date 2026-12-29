@@ -22,6 +22,17 @@ export async function placeOrder(form: FormData, order: { key: string; items: { 
   if (!(await allow("order", 15, 3600))) return tooMany;
 
   const user = await getUser();
+  if (user?.account_type === "consumer") {
+    if (!user.consumer_approved) {
+      return { error: "Your consumer registration is pending admin approval. You can place orders once approved." };
+    }
+    if (data.payment_method !== "prepaid") {
+      return { error: "Cash on delivery is not available for Consumer Portal orders. Please pay prepaid." };
+    }
+    if (data.payment_ref.trim().length < 4) {
+      return { error: "Enter your prepaid payment / UTR reference number." };
+    }
+  }
   const { key, items, promo, expected } = basket.data;
   const result = await db().rpc("place_order", { p_key: key, p_items: items, p_promo: promo, p_user: user?.id ?? null, p_customer: data, p_expected: expected });
   if (result.error) {

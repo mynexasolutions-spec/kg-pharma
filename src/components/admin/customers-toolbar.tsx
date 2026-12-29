@@ -75,8 +75,8 @@ export function CustomersToolbar({
               type="search"
               name="q"
               defaultValue={q}
-              aria-label="Search customers by name, email or phone"
-              placeholder="Search name, email or phone..."
+              aria-label="Search customers by name, shop, phone, licence or GST"
+              placeholder="Search name, shop, phone, licence, GST..."
               className="h-10.5 w-full rounded-xl border border-pine/15 bg-mist/70 pr-9 pl-10 text-sm text-pine transition placeholder:text-pine/45 focus:border-pine focus:bg-white focus:ring-3 focus:ring-pine/10 focus:outline-none"
             />
             {q && (

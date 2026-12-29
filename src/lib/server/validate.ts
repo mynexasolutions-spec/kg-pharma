@@ -11,7 +11,9 @@ export const optionalEmail = z.union([z.literal(""), email]);
 
 export const shopName = text(150).min(1, "Enter your shop name.");
 export const shopOwnerName = text(100).min(1, "Enter the shop owner name.");
-export const shopAddress = text(300).min(3, "Enter your shop address.");
+export const clinicName = text(150).min(1, "Enter your clinic name.");
+export const doctorName = text(100).min(1, "Enter the doctor name.");
+export const shopAddress = text(300).min(3, "Enter your address.");
 export const licenceNo = text(80).min(1, "Enter your licence number.");
 export const optionalLicenceNo = text(80);
 export const optionalGst = z
@@ -45,7 +47,16 @@ export const items = z.array(z.object({ id: z.uuid(), quantity: z.number().int()
 export const cartMap = z.record(z.uuid(), z.number().int().min(1).max(99)).refine((c) => Object.keys(c).length <= 100);
 export const promo = text(30);
 
-export const customer = z.object({ name, phone, email: optionalEmail, street: text(300).min(3, "Enter your street address."), city: text(100).min(1), note: text(500) });
+export const customer = z.object({
+  name,
+  phone,
+  email: optionalEmail,
+  street: text(300).min(3, "Enter your street address."),
+  city: text(100).min(1),
+  note: text(500),
+  payment_method: z.enum(["cod", "prepaid"]).default("cod"),
+  payment_ref: text(100).default(""),
+});
 export const longText = (max: number, message: string) => text(max).min(1, message);
 
 /** Read named fields from a form and check them; returns the first problem in plain words. */

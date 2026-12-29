@@ -38,10 +38,20 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
               ? "bg-[#e3f9ec] text-pine ring-1 ring-leaf/25"
               : order.status === "cancelled"
                 ? "bg-[#f1f5f9] text-[#64748b]"
-                : "bg-[#fff4de] text-[#854d0e] ring-1 ring-[#f59e0b]/25"
+                : order.payment_method === "prepaid"
+                  ? "bg-[#e0f2fe] text-[#075985] ring-1 ring-[#075985]/20"
+                  : "bg-[#fff4de] text-[#854d0e] ring-1 ring-[#f59e0b]/25"
           }`}
         >
-          {order.paid ? "Paid" : order.status === "cancelled" ? "No payment" : "Cash due"}
+          {order.paid
+            ? order.payment_method === "prepaid"
+              ? `Prepaid · Paid${order.payment_ref ? ` (${order.payment_ref})` : ""}`
+              : "Paid"
+            : order.status === "cancelled"
+              ? "No payment"
+              : order.payment_method === "prepaid"
+                ? `Prepaid${order.payment_ref ? ` · Ref: ${order.payment_ref}` : ""}`
+                : "Cash due"}
         </span>
         <StatusBadge status={order.status} />
       </AdminHeader>

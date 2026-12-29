@@ -65,7 +65,15 @@ async function OrderDetails({ params, searchParams }: PageProps<"/order/[number]
             <SummaryRow label="Shipping">{order.shipping ? money(order.shipping) : "Free"}</SummaryRow>
           </dl>
           <p className="mt-3 flex justify-between text-lg font-bold"><span>Total</span><span className="tabular-nums">{money(order.total)}</span></p>
-          <p className="mt-1 text-sm">{order.paid ? "Paid" : cancelled ? "Nothing to pay" : "Cash on delivery"}</p>
+          <p className="mt-1 text-sm">
+            {order.payment_method === "prepaid"
+              ? `Prepaid${order.payment_ref ? ` (Ref: ${order.payment_ref})` : ""}${order.paid ? " · Verified" : ""}`
+              : order.paid
+                ? "Paid"
+                : cancelled
+                  ? "Nothing to pay"
+                  : "Cash on delivery"}
+          </p>
           <h3 className="mt-6 font-bold">Deliver to</h3>
           <address className="mt-1 break-words not-italic leading-relaxed">{order.name}<br />{order.street}<br />{order.city}<br />{order.phone}{order.note && <><br />Note: {order.note}</>}</address>
           {order.status === "received" && <CancelOrder number={order.number} token={token ?? null} />}

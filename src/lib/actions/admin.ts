@@ -143,6 +143,41 @@ export async function setAdmin(userId: string, admin: boolean): Promise<Result> 
   return { message: admin ? "Now an admin" : "No longer an admin" };
 }
 
+export async function setConsumerApproval(userId: string, approved: boolean): Promise<Result> {
+  await requireAdmin();
+  const { error } = await db()
+    .from("profiles")
+    .update({ consumer_approved: approved === true })
+    .eq("id", id.parse(userId))
+    .eq("account_type", "consumer");
+  if (error) return { error: "Could not update consumer approval." };
+  expire(null);
+  return { message: approved ? "Consumer approved" : "Consumer approval revoked" };
+}
+
+export async function deleteCustomer(userId: string): Promise<Result> {
+  const me = await requireAdmin();
+  const targetId = id.parse(userId);
+  if (targetId === me.id) return { error: "You cannot delete your own account." };
+
+  const { data: before } = await db()
+    .from("profiles")
+    .select("licence_photo, shop_photo")
+    .eq("id", targetId)
+    .maybeSingle<{ licence_photo: StoredImage | null; shop_photo: StoredImage | null }>();
+
+  const { error } = await db().auth.admin.deleteUser(targetId);
+  if (error) {
+    console.error("Delete customer failed", error.code, error.message);
+    return { error: "Could not delete this customer account. Please try again." };
+  }
+
+  const photos = [before?.licence_photo, before?.shop_photo].filter((img): img is StoredImage => Boolean(img));
+  await tidyImages(photos);
+  expire(null);
+  return { message: "Customer deleted" };
+}
+
 export async function setReview(reviewId: string, action: "approve" | "hide" | "delete"): Promise<Result> {
   await requireAdmin();
   const table = db().from("product_reviews");

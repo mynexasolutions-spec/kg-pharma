@@ -62,21 +62,43 @@ export function ProfileForm({ user, cities, hideSignOut = false }: { user: Profi
     await syncSession();
     router.push("/");
   };
+  const isDoctor = user.account_type === "doctor";
   return (
     <form method="post" onSubmit={onSubmit} className="mt-4 grid gap-4 sm:grid-cols-2">
-      <p className="text-sm sm:col-span-2">Signed in as <b>{user.email}</b></p>
-      <Field label="Full name" name="name" required maxLength={100} autoComplete="name" defaultValue={user.name} />
-      <Field label="Phone" name="phone" {...phoneProps} defaultValue={user.phone} />
-      <Field label="Shop name" name="shop_name" maxLength={150} autoComplete="organization" defaultValue={user.shop_name} />
-      <Field label="Shop owner name" name="shop_owner_name" maxLength={100} defaultValue={user.shop_owner_name} />
-      <Field label="Address" name="street" maxLength={300} autoComplete="street-address" defaultValue={user.street} className="sm:col-span-2" />
-      <Field label="Licence No. 1" name="licence_no_1" maxLength={80} defaultValue={user.licence_no_1} />
-      <Field label="Licence No. 2" name="licence_no_2" maxLength={80} defaultValue={user.licence_no_2} />
-      <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:col-span-2">
-        <ShopPhotoUpload label="Shop Licence Photo" name="licence_photo" defaultValue={user.licence_photo} />
-        <ShopPhotoUpload label="Shop Photo" name="shop_photo" defaultValue={user.shop_photo} />
-      </div>
-      <Field label="GST No." name="gst_number" maxLength={20} autoCapitalize="characters" defaultValue={user.gst_number} />
+      <p className="text-sm sm:col-span-2">Signed in as <b>{user.email || user.phone}</b></p>
+      {isDoctor ? (
+        <>
+          <input type="hidden" name="shop_name" value={user.shop_name} />
+          <input type="hidden" name="shop_owner_name" value={user.shop_owner_name} />
+          <input type="hidden" name="licence_no_1" value={user.licence_no_1} />
+          <input type="hidden" name="licence_no_2" value={user.licence_no_2} />
+          <input type="hidden" name="gst_number" value={user.gst_number} />
+          <input type="hidden" name="licence_photo" value={JSON.stringify(user.licence_photo)} />
+          <input type="hidden" name="shop_photo" value={JSON.stringify(user.shop_photo)} />
+          <Field label="Name of Clinic" name="clinic_name" maxLength={150} autoComplete="organization" defaultValue={user.clinic_name} />
+          <Field label="Name of Doctor" name="doctor_name" maxLength={100} defaultValue={user.doctor_name || user.name} />
+          <Field label="Full name" name="name" required maxLength={100} autoComplete="name" defaultValue={user.name} />
+          <Field label="Contact No." name="phone" {...phoneProps} defaultValue={user.phone} />
+          <Field label="Address" name="street" maxLength={300} autoComplete="street-address" defaultValue={user.street} className="sm:col-span-2" />
+        </>
+      ) : (
+        <>
+          <input type="hidden" name="clinic_name" value={user.clinic_name} />
+          <input type="hidden" name="doctor_name" value={user.doctor_name} />
+          <Field label="Full name" name="name" required maxLength={100} autoComplete="name" defaultValue={user.name} />
+          <Field label="Phone" name="phone" {...phoneProps} defaultValue={user.phone} />
+          <Field label="Shop name" name="shop_name" maxLength={150} autoComplete="organization" defaultValue={user.shop_name} />
+          <Field label="Shop owner name" name="shop_owner_name" maxLength={100} defaultValue={user.shop_owner_name} />
+          <Field label="Address" name="street" maxLength={300} autoComplete="street-address" defaultValue={user.street} className="sm:col-span-2" />
+          <Field label="Licence No. 1" name="licence_no_1" maxLength={80} defaultValue={user.licence_no_1} />
+          <Field label="Licence No. 2" name="licence_no_2" maxLength={80} defaultValue={user.licence_no_2} />
+          <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:col-span-2">
+            <ShopPhotoUpload label="Shop Licence Photo" name="licence_photo" defaultValue={user.licence_photo} />
+            <ShopPhotoUpload label="Shop Photo" name="shop_photo" defaultValue={user.shop_photo} />
+          </div>
+          <Field label="GST No." name="gst_number" maxLength={20} autoCapitalize="characters" defaultValue={user.gst_number} />
+        </>
+      )}
       <label className="text-sm font-semibold text-pine-deep">City<select name="city" defaultValue={user.city || cities[0]} className={fieldClass}>{cities.map((c) => <option key={c}>{c}</option>)}</select></label>
       <Field label="Delivery note" name="note" maxLength={500} defaultValue={user.note} className="sm:col-span-2" />
       <FormMessage result={result} className="sm:col-span-2" />

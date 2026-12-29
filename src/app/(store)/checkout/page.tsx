@@ -6,16 +6,16 @@ import { getSettings } from "@/lib/server/queries";
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
 
 export default async function CheckoutPage() {
-  const { cities } = await getSettings();
+  const { cities, upi_id, payment_note, phone } = await getSettings();
   return (
     <>
       <PageHeader
         title="Checkout"
-        intro="Fast doorstep delivery with cash on delivery."
+        intro="Review your delivery details and complete your order."
         trail={[{ name: "Cart", href: "/cart" }]}
       />
       <PageBody>
-        <CheckoutForm cities={cities} />
+        <CheckoutForm cities={cities} upiId={upi_id} paymentNote={payment_note} supportPhone={phone} />
       </PageBody>
     </>
   );

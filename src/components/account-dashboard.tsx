@@ -23,6 +23,9 @@ export type AccountOrder = {
   number: string;
   status: OrderStatus;
   paid: boolean;
+  payment_method: "cod" | "prepaid";
+  payment_ref: string;
+  order_source: "store" | "consumer";
   total: number;
   created_at: string;
   city: string;
@@ -133,7 +136,7 @@ function OrderCard({
               {statusLabels[order.status]}
             </span>
             <span className="hidden rounded-full bg-mist px-2 py-0.5 text-[11px] font-medium text-pine/75 sm:inline-flex">
-              {order.paid ? "Paid" : order.status === "cancelled" ? "Cancelled" : "COD"}
+              {order.paid ? "Paid" : order.status === "cancelled" ? "Cancelled" : order.payment_method === "prepaid" ? "Prepaid" : "COD"}
             </span>
           </div>
           <p className="mt-0.5 text-xs text-pine/65">
@@ -666,7 +669,10 @@ export function AccountDashboard({
 
                       {addressComplete ? (
                         <address className="mt-3 rounded-xl bg-mist p-3 text-xs leading-relaxed text-pine-deep not-italic sm:text-sm">
-                          <p className="font-bold">{user.shop_name || user.name}</p>
+                          <p className="font-bold">{user.clinic_name || user.shop_name || user.name}</p>
+                          {user.account_type === "doctor" && user.clinic_name && (
+                            <p className="text-pine/80">Doctor: {user.doctor_name || user.name}</p>
+                          )}
                           {user.shop_name && <p className="text-pine/80">Owner: {user.shop_owner_name || user.name}</p>}
                           <p className="text-pine/80">{user.street}, {user.city}</p>
                           <p className="mt-1 text-pine/70">{user.phone}</p>
@@ -882,28 +888,84 @@ export function AccountDashboard({
                   <ProfileForm user={user} cities={cities} hideSignOut />
                 </div>
 
-                <aside className="space-y-3 rounded-2xl border border-pine/10 bg-mist p-4 sm:rounded-3xl sm:p-5">
-                  <h3 className="text-sm font-bold tracking-tight text-pine-deep sm:text-base">Checkout & shop preview</h3>
-                  <div className="rounded-xl border border-pine/10 bg-white p-3.5 text-xs leading-relaxed text-pine-deep sm:text-sm">
-                    <p className="font-bold">{user.shop_name || user.name || "Your name"}</p>
-                    {user.shop_name && (
-                      <p className="text-pine/80">
-                        {user.shop_owner_name || user.name}
-                      </p>
-                    )}
-                    <p className="text-pine/80">{user.street || "Street address not added yet"}</p>
-                    <p className="text-pine/80">{user.city || cities[0] || "City not selected"}</p>
-                    <p className="mt-1 font-medium text-pine/70">{user.phone || "Phone not added yet"}</p>
-                    {(user.licence_no_1 || user.licence_no_2) && (
-                      <p className="mt-1.5 border-t border-pine/8 pt-1.5 text-xs text-pine/75">
-                        Licence: {[user.licence_no_1, user.licence_no_2].filter(Boolean).join(" · ")}
-                      </p>
-                    )}
-                    {user.gst_number && <p className="text-xs text-pine/75">GST: {user.gst_number}</p>}
-                    {user.note && <p className="mt-1.5 border-t border-pine/8 pt-1.5 text-xs text-pine/70">Note: {user.note}</p>}
+                <aside className="rounded-2xl border border-pine/12 bg-linear-to-b from-mist to-white p-3.5 shadow-[0_10px_26px_-18px_rgba(1,60,44,0.2)] sm:rounded-3xl sm:p-4 lg:sticky lg:top-24">
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-pine text-white" aria-hidden="true">
+                        <AccountSvg d="M5 7h14l-1.2 11a1.5 1.5 0 0 1-1.5 1.3H7.7A1.5 1.5 0 0 1 6.2 18L5 7Zm3.5 0V5.5a3.5 3.5 0 0 1 7 0V7" />
+                      </span>
+                      <h3 className="text-sm font-bold tracking-tight text-pine-deep">
+                        {user.account_type === "doctor" ? "Checkout & clinic preview" : "Checkout & shop preview"}
+                      </h3>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-mint px-2.5 py-0.5 text-[11px] font-bold text-leaf ring-1 ring-leaf/20">
+                      {user.city || cities[0] || "City"}
+                    </span>
                   </div>
-                  <p className="text-xs text-pine/65">
-                    Delivering across {cities.length} {cities.length === 1 ? "city" : "cities"}.
+
+                  <div className="rounded-xl border border-pine/10 bg-white p-3 text-xs text-pine-deep shadow-2xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-pine-deep">
+                          {user.clinic_name || user.shop_name || user.name || "Your name"}
+                        </p>
+                        {(user.account_type === "doctor" && user.clinic_name) || user.shop_name ? (
+                          <p className="truncate text-[11px] font-medium text-pine/70">
+                            {user.account_type === "doctor"
+                              ? user.doctor_name || user.name
+                              : user.shop_owner_name || user.name}
+                          </p>
+                        ) : null}
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          addressComplete ? "bg-[#e3f9ec] text-pine" : "bg-[#fff4de] text-[#854d0e]"
+                        }`}
+                      >
+                        {addressComplete ? "Ready" : "Incomplete"}
+                      </span>
+                    </div>
+
+                    <div className="mt-2.5 grid gap-1.5 border-t border-pine/8 pt-2 sm:grid-cols-[1.35fr_0.65fr] lg:grid-cols-1 xl:grid-cols-[1.3fr_0.7fr]">
+                      <div className="flex min-w-0 items-start gap-1.5 text-pine/85">
+                        <svg viewBox="0 0 24 24" className="mt-0.5 size-3.5 shrink-0 text-leaf" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+                        </svg>
+                        <span className="line-clamp-2 break-words leading-snug">
+                          {user.street || "Street address not added"}
+                          {user.city || cities[0] ? `, ${user.city || cities[0]}` : ""}
+                        </span>
+                      </div>
+                      <div className="flex min-w-0 items-center gap-1.5 font-semibold text-pine-deep">
+                        <Icon name="phone" className="size-3.5 shrink-0 text-leaf" />
+                        <span className="truncate tabular-nums">{user.phone || "No phone"}</span>
+                      </div>
+                    </div>
+
+                    {(user.licence_no_1 || user.licence_no_2 || user.gst_number || user.note) && (
+                      <div className="mt-2 flex flex-wrap gap-1.5 border-t border-pine/8 pt-2">
+                        {(user.licence_no_1 || user.licence_no_2) && (
+                          <span className="rounded-md bg-mist px-2 py-0.5 text-[11px] font-medium text-pine">
+                            Lic: {[user.licence_no_1, user.licence_no_2].filter(Boolean).join(" / ")}
+                          </span>
+                        )}
+                        {user.gst_number && (
+                          <span className="rounded-md bg-mist px-2 py-0.5 text-[11px] font-medium text-pine">
+                            GST: {user.gst_number}
+                          </span>
+                        )}
+                        {user.note && (
+                          <span className="w-full truncate text-[11px] text-pine/65">
+                            Note: {user.note}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <p className="mt-2 flex items-center justify-between px-0.5 text-[11px] font-medium text-pine/65">
+                    <span>Delivering across {cities.length} {cities.length === 1 ? "city" : "cities"}</span>
+                    <span className="text-leaf">Auto-filled at checkout</span>
                   </p>
                 </aside>
               </motion.section>

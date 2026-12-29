@@ -65,7 +65,7 @@ export function MobileBottomNav() {
   const tabs: { id: TabId; label: string; href: string; active: boolean; badge?: number }[] = [
     { id: "home", label: "Home", href: "/", active: pathname === "/" },
     { id: "shop", label: "Shop", href: "/shop", active: isShop },
-    { id: "my-work", label: "My Work", href: "/my-work", active: pathname === "/my-work" },
+    { id: "my-work", label: "MY WORK", href: "/my-work", active: pathname === "/my-work" },
     { id: "wishlist", label: "Wishlist", href: "/wishlist", active: pathname === "/wishlist", badge: wishlist.length },
     { id: "account", label: "Account", href: user ? "/account" : "/login", active: isAccount },
   ];

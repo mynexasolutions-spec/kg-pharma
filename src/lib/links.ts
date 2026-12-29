@@ -1,6 +1,6 @@
 /** Page names in the navigation bar. Shop opens the list of categories. */
 export const mainLinks = [
-  { name: "My Work", href: "/my-work" },
+  { name: "MY WORK", href: "/my-work" },
   { name: "Home", href: "/" },
   { name: "Shop", href: "/shop" },
   { name: "About", href: "/about" },

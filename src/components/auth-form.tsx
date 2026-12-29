@@ -3,7 +3,8 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { changePassword, requestPasswordReset, signIn, signUp } from "@/lib/actions/account";
+import { useState } from "react";
+import { changePassword, registerDoctor, requestPasswordReset, signIn, signUp } from "@/lib/actions/account";
 import { safePath } from "@/lib/format";
 import { syncSession } from "@/lib/store";
 import { button } from "@/lib/ui";
@@ -30,16 +31,28 @@ const icons = {
   mail: <FieldSvg d="M4 6h16v12H4zm0 .5 8 6.5 8-6.5" />,
   phone: <FieldSvg d="M6.5 3.5h3l1.5 4.5-2.2 1.6a12 12 0 0 0 5.6 5.6l1.6-2.2 4.5 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2Z" />,
   lock: <FieldSvg d="M5 11h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Zm3 0V7.5a4 4 0 0 1 8 0V11" />,
+  clinic: <FieldSvg d="M4 21V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14M2 21h20M12 8v6M9 11h6M10 21v-4h4v4" />,
+  stethoscope: (
+    <svg viewBox="0 0 24 24" className="size-4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4.5 3v6a4.5 4.5 0 0 0 9 0V3M6 3h3M12 3h3M9 13.5V16a4.5 4.5 0 0 0 9 0v-3.5" />
+      <circle cx="18" cy="10.5" r="2" />
+    </svg>
+  ),
 };
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const register = mode === "register";
-  const next = safePath(useSearchParams().get("next"), "/account");
+  const searchParams = useSearchParams();
+  const next = safePath(searchParams.get("next"), "/account");
   const suffix = next === "/account" ? "" : `?next=${encodeURIComponent(next)}`;
   const loginHref = `/login${suffix}`;
   const registerHref = `/register${suffix}`;
+  const [regType, setRegType] = useState<"shop" | "doctor">(() =>
+    searchParams.get("type") === "doctor" ? "doctor" : "shop",
+  );
 
-  const { pending, result, onSubmit } = useSubmit(register ? signUp : signIn, async (_, form) => {
+  const action = register ? (regType === "doctor" ? registerDoctor : signUp) : signIn;
+  const { pending, result, onSubmit } = useSubmit(action, async (_, form) => {
     form.reset();
     await syncSession();
   });
@@ -73,9 +86,136 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         ))}
       </nav>
 
+      {register && (
+        <div role="radiogroup" aria-label="Account type" className="mb-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={regType === "shop"}
+            onClick={() => setRegType("shop")}
+            className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all ${
+              regType === "shop"
+                ? "border-pine bg-mint/80 shadow-xs ring-2 ring-pine/15"
+                : "border-pine/15 bg-white hover:border-pine/35 hover:bg-mist/60"
+            }`}
+          >
+            <span
+              className={`grid size-10 shrink-0 place-items-center rounded-xl transition-colors ${
+                regType === "shop" ? "bg-pine text-white" : "bg-mist text-pine"
+              }`}
+              aria-hidden="true"
+            >
+              {icons.shop}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-bold text-pine-deep">Medical Store / Shop</span>
+              <span className="block truncate text-xs text-pine/65">Drug licence &amp; shop details</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="radio"
+            aria-checked={regType === "doctor"}
+            onClick={() => setRegType("doctor")}
+            className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all ${
+              regType === "doctor"
+                ? "border-pine bg-mint/80 shadow-xs ring-2 ring-pine/15"
+                : "border-pine/15 bg-white hover:border-pine/35 hover:bg-mist/60"
+            }`}
+          >
+            <span
+              className={`grid size-10 shrink-0 place-items-center rounded-xl transition-colors ${
+                regType === "doctor" ? "bg-pine text-white" : "bg-mist text-pine"
+              }`}
+              aria-hidden="true"
+            >
+              {icons.stethoscope}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-bold text-pine-deep">Doctor / Clinic</span>
+              <span className="block truncate text-xs text-pine/65">No drug licence required</span>
+            </span>
+          </button>
+        </div>
+      )}
+
       <form method="post" onSubmit={onSubmit} className="grid gap-4 sm:gap-5">
         <input type="hidden" name="next" value={next} />
-        {register ? (
+        {register && regType === "doctor" ? (
+          <>
+            <div className="flex items-center gap-2.5 rounded-2xl border border-leaf/25 bg-mint/60 px-4 py-2.5 text-xs font-semibold text-pine-deep sm:text-sm">
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-pine text-white" aria-hidden="true">
+                {icons.stethoscope}
+              </span>
+              <span>Doctor Registration — Drug licence is not required for clinic accounts.</span>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+              <Field
+                label="Name of Clinic"
+                name="clinic_name"
+                required
+                maxLength={150}
+                autoComplete="organization"
+                placeholder="Enter clinic or hospital name"
+                icon={icons.clinic}
+              />
+              <Field
+                label="Name of Doctor"
+                name="doctor_name"
+                required
+                maxLength={100}
+                autoComplete="name"
+                placeholder="Dr. Full Name"
+                icon={icons.stethoscope}
+              />
+            </div>
+
+            <Field
+              label="Address"
+              name="street"
+              required
+              minLength={3}
+              maxLength={300}
+              autoComplete="street-address"
+              placeholder="Clinic full address, street, city & pincode"
+              icon={icons.pin}
+            />
+
+            <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+              <Field
+                label="Contact No."
+                name="phone"
+                required
+                placeholder="+91 98XXX XXXXX"
+                icon={icons.phone}
+                {...phoneProps}
+              />
+              <Field
+                label="Email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="doctor@clinic.com"
+                icon={icons.mail}
+              />
+            </div>
+
+            <PasswordField
+              label="Password"
+              name="password"
+              icon={icons.lock}
+              placeholder="At least 8 characters"
+              required
+              minLength={8}
+              maxLength={72}
+              autoComplete="new-password"
+              hint="Use at least 8 characters"
+            />
+          </>
+        ) : register ? (
           <>
             {/* Row 1: 2 columns */}
             <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">

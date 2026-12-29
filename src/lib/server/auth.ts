@@ -36,7 +36,7 @@ export const getUser = cache(async (): Promise<Profile | null> => {
   if (!id) return null;
   const { data: profile, error } = await db()
     .from("profiles")
-    .select("id, email, name, phone, street, city, note, shop_name, shop_owner_name, licence_no_1, licence_no_2, gst_number, licence_photo, shop_photo, role")
+    .select("id, email, name, phone, street, city, note, shop_name, shop_owner_name, clinic_name, doctor_name, licence_no_1, licence_no_2, gst_number, licence_photo, shop_photo, account_type, consumer_approved, role")
     .eq("id", id)
     .maybeSingle<Profile>();
   if (error) throw new Error("Could not read the account.");

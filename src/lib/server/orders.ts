@@ -6,7 +6,7 @@ export async function quoteOrder(items: { id: string; quantity: number }[], prom
   return must(await db().rpc("price_order", { p_items: items, p_promo: promo, p_user: userId, p_phone: phone })) as Quote;
 }
 
-export const orderFields = "id, number, token, status, paid, created_at, name, phone, email, street, city, note, subtotal, discount, shipping, total, promo_code, user_id, order_items(id, slug, name, image, price, quantity), order_events(status, created_at)";
+export const orderFields = "id, number, token, status, paid, payment_method, payment_ref, order_source, created_at, name, phone, email, street, city, note, subtotal, discount, shipping, total, promo_code, user_id, order_items(id, slug, name, image, price, quantity), order_events(status, created_at)";
 
 /** An order, for its owner or for someone holding its private link. */
 export async function findOrder(number: string, token: string | undefined, userId: string | null) {
@@ -20,12 +20,12 @@ export async function ordersOf(userId: string) {
   return must(
     await db()
       .from("orders")
-      .select("number, status, paid, total, created_at, city, street, order_items(product_id, slug, name, image, price, quantity)")
+      .select("number, status, paid, payment_method, payment_ref, order_source, total, created_at, city, street, order_items(product_id, slug, name, image, price, quantity)")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(100)
       .overrideTypes<
-        (Pick<Order, "number" | "status" | "paid" | "total" | "created_at" | "city" | "street"> & {
+        (Pick<Order, "number" | "status" | "paid" | "payment_method" | "payment_ref" | "order_source" | "total" | "created_at" | "city" | "street"> & {
           order_items: {
             product_id: string | null;
             slug: string;
