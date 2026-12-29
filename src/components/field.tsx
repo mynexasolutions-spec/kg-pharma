@@ -3,7 +3,7 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
 
 export const fieldClass =
-  "field mt-1.5 block h-12 w-full rounded-xl border border-pine/25 bg-white px-4 text-base font-normal text-pine shadow-2xs transition placeholder:text-pine/40 focus:border-pine focus:ring-3 focus:ring-pine/10 focus:outline-none";
+  "field mt-1.5 block h-12 w-full rounded-xl border border-pine/25 bg-white px-4 text-base font-normal text-pine shadow-2xs transition placeholder:text-pine/40 focus:border-pine focus:ring-3 focus:ring-pine/10 focus:outline-none sm:h-[3.125rem] sm:text-[17px]";
 
 export function Field({
   label,
@@ -18,7 +18,7 @@ export function Field({
   className?: string;
 } & InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className={`block text-sm font-semibold text-pine-deep ${className}`}>
+    <label className={`block text-[15px] font-semibold text-pine-deep sm:text-base ${className}`}>
       <span>
         {label}
         {!input.required && <span className="font-normal text-pine/60"> (optional)</span>}
@@ -31,7 +31,7 @@ export function Field({
         )}
         <input {...input} className={`${fieldClass} mt-0 ${icon ? "pl-10.5" : ""}`} />
       </span>
-      {hint && <span className="mt-1 block text-xs font-normal text-pine/65">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-xs font-normal text-pine/65 sm:text-[13px]">{hint}</span>}
     </label>
   );
 }
@@ -52,7 +52,7 @@ export function PasswordField({
   const [shown, setShown] = useState(false);
   const id = useId();
   return (
-    <div className="text-sm">
+    <div className="text-[15px] sm:text-base">
       <div className="flex items-baseline justify-between gap-3">
         <label htmlFor={id} className="font-semibold text-pine-deep">
           {label}
@@ -91,7 +91,7 @@ export function PasswordField({
         </button>
       </div>
       {hint && (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-pine/65">
+        <p id={`${id}-hint`} className="mt-1.5 text-xs text-pine/65 sm:text-[13px]">
           {hint}
         </p>
       )}

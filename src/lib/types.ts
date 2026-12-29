@@ -19,7 +19,23 @@ export type Product = {
 
 export type ProductDetails = Product & { about: string; size: string; directions: string; points: string[]; images: string[] };
 
-export type Profile = { id: string; email: string; name: string; phone: string; street: string; city: string; note: string; role: "customer" | "admin" };
+export type Profile = {
+  id: string;
+  email: string;
+  name: string;
+  phone: string;
+  street: string;
+  city: string;
+  note: string;
+  shop_name: string;
+  shop_owner_name: string;
+  licence_no_1: string;
+  licence_no_2: string;
+  gst_number: string;
+  licence_photo: StoredImage | null;
+  shop_photo: StoredImage | null;
+  role: "customer" | "admin";
+};
 
 export type QuoteLine = { id: string; slug: string | null; name: string | null; price: number | null; image: string | null; quantity: number; available: number };
 export type Quote = {
@@ -59,3 +75,36 @@ export type Order = {
 
 /** What an action reports back to its form. */
 export type Result = { error?: string; message?: string; /** Where to go next */ url?: string };
+
+export const myWorkStatuses = ["pending", "approved", "dispatched", "rejected"] as const;
+export type MyWorkStatus = (typeof myWorkStatuses)[number];
+export const myWorkStatusLabels: Record<MyWorkStatus, string> = {
+  pending: "Pending",
+  approved: "Approved",
+  dispatched: "Dispatched",
+  rejected: "Rejected",
+};
+
+export type CourierPartner = {
+  id: string;
+  name: string;
+  phone: string;
+  tracking_url: string;
+  active: boolean;
+  created_at: string;
+};
+
+export type MyWorkRequest = {
+  id: string;
+  name: string;
+  phone: string;
+  address: string;
+  medicine_note: string;
+  status: MyWorkStatus;
+  courier_partner_id: string | null;
+  courier_name: string;
+  tracking_no: string;
+  admin_note: string;
+  approved_at: string | null;
+  created_at: string;
+};

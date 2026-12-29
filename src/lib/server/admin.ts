@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { z } from "zod";
 import type { Field, Resource, Values } from "../admin-resources";
 import { slugify } from "../format";
-import { orderStatuses, type Order, type OrderStatus, type StoredImage } from "../types";
+import { myWorkStatuses, orderStatuses, type CourierPartner, type MyWorkRequest, type MyWorkStatus, type Order, type OrderStatus, type StoredImage } from "../types";
 import { requireAdmin } from "./auth";
 import { all, db, must } from "./db";
 import { isOurImage } from "./imagekit";
@@ -433,7 +433,25 @@ export async function getOrder(number: string) {
   return data;
 }
 
-export type CustomerRow = { id: string; name: string; email: string; phone: string; city: string; role: "customer" | "admin"; created_at: string; orders: number; spent: number };
+export type CustomerRow = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  street: string;
+  city: string;
+  shop_name: string;
+  shop_owner_name: string;
+  licence_no_1: string;
+  licence_no_2: string;
+  gst_number: string;
+  licence_photo: StoredImage | null;
+  shop_photo: StoredImage | null;
+  role: "customer" | "admin";
+  created_at: string;
+  orders: number;
+  spent: number;
+};
 export type CustomerFilter = "" | "customer" | "admin";
 
 export async function customerCounts(): Promise<{ all: number; customer: number; admin: number; buyers: number }> {
@@ -464,10 +482,19 @@ export async function listCustomers(q: string, page: number, filter: CustomerFil
   const [from, to] = range(page);
   let query = db()
     .from("profiles")
-    .select("id, name, email, phone, city, role, created_at", { count: "exact" })
+    .select("id, name, email, phone, street, city, shop_name, shop_owner_name, licence_no_1, licence_no_2, gst_number, licence_photo, shop_photo, role, created_at", { count: "exact" })
     .eq("role", filter);
   if (q) {
-    query = query.or([`name.ilike."%${q}%"`, `email.ilike."%${q}%"`, `phone.ilike."%${q}%"`].join());
+    query = query.or([
+      `name.ilike."%${q}%"`,
+      `email.ilike."%${q}%"`,
+      `phone.ilike."%${q}%"`,
+      `shop_name.ilike."%${q}%"`,
+      `shop_owner_name.ilike."%${q}%"`,
+      `licence_no_1.ilike."%${q}%"`,
+      `licence_no_2.ilike."%${q}%"`,
+      `gst_number.ilike."%${q}%"`,
+    ].join());
   }
   const { data, count, error } = await query
     .order("created_at", { ascending: false })
@@ -556,6 +583,59 @@ export async function getAllSettings() {
   await connection();
   await requireAdmin();
   return must(await db().from("settings").select("data").eq("id", 1).single<{ data: Values }>()).data;
+}
+
+export type MyWorkFilter = "" | MyWorkStatus;
+
+export async function listCourierPartners(): Promise<CourierPartner[]> {
+  await requireAdmin();
+  const { data, error } = await db()
+    .from("courier_partners")
+    .select("id, name, phone, tracking_url, active, created_at")
+    .order("name")
+    .overrideTypes<CourierPartner[], { merge: false }>();
+  if (error) throw new Error("Could not load courier partners.");
+  return data ?? [];
+}
+
+export async function myWorkCounts(): Promise<Record<"all" | MyWorkStatus, number>> {
+  await requireAdmin();
+  const counts = await Promise.all(
+    myWorkStatuses.map(async (status) => {
+      const { count, error } = await db().from("my_work_requests").select("id", { count: "exact", head: true }).eq("status", status);
+      if (error) throw new Error("Could not load My Work counts.");
+      return [status, count ?? 0] as const;
+    }),
+  );
+  const byStatus = Object.fromEntries(counts) as Record<MyWorkStatus, number>;
+  const all = Object.values(byStatus).reduce((sum, n) => sum + n, 0);
+  return { all, ...byStatus };
+}
+
+export async function listMyWorkRequests(page: number, q = "", filter: MyWorkFilter = "") {
+  await requireAdmin();
+  let query = db()
+    .from("my_work_requests")
+    .select("id, name, phone, address, medicine_note, status, courier_partner_id, courier_name, tracking_no, admin_note, approved_at, created_at", { count: "exact" });
+  if (filter) query = query.eq("status", filter);
+  if (q) {
+    const phoneDigits = q.replace(/\D/g, "");
+    query = query.or([
+      `name.ilike."%${q}%"`,
+      `phone.ilike."%${q}%"`,
+      `courier_name.ilike."%${q}%"`,
+      `address.ilike."%${q}%"`,
+      `medicine_note.ilike."%${q}%"`,
+      `tracking_no.ilike."%${q}%"`,
+      ...(phoneDigits.length >= 4 ? [`phone_digits.like."%${phoneDigits}%"`] : []),
+    ].join());
+  }
+  const { data, count, error } = await query
+    .order("created_at", { ascending: false })
+    .range(...range(page))
+    .overrideTypes<MyWorkRequest[], { merge: false }>();
+  if (error && error.code !== "PGRST103") throw new Error("Could not load My Work requests.");
+  return { rows: data ?? [], total: count ?? 0 };
 }
 
 const image = z.object({ url: z.string().refine(isOurImage, "Upload the picture again."), fileId: z.string().max(100) });

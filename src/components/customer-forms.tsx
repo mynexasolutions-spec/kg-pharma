@@ -11,6 +11,7 @@ import { button } from "@/lib/ui";
 import { useSubmit } from "@/lib/use-submit";
 import { Field, fieldClass, phoneProps } from "./field";
 import { FormMessage } from "./form-message";
+import { ShopPhotoUpload } from "./shop-photo-upload";
 
 const area = "field mt-1.5 block w-full rounded-xl border border-pine/40 bg-white p-4 text-base font-normal";
 
@@ -49,11 +50,12 @@ export function ContactForm() {
   );
 }
 
-export function ProfileForm({ user, cities }: { user: Profile; cities: string[] }) {
+export function ProfileForm({ user, cities, hideSignOut = false }: { user: Profile; cities: string[]; hideSignOut?: boolean }) {
   const router = useRouter();
   const { pending, result, onSubmit } = useSubmit(saveProfile, async (r) => {
     if (r.message) notify(r.message);
     await syncSession();
+    router.refresh();
   });
   const leave = async () => {
     await signOut();
@@ -65,13 +67,22 @@ export function ProfileForm({ user, cities }: { user: Profile; cities: string[] 
       <p className="text-sm sm:col-span-2">Signed in as <b>{user.email}</b></p>
       <Field label="Full name" name="name" required maxLength={100} autoComplete="name" defaultValue={user.name} />
       <Field label="Phone" name="phone" {...phoneProps} defaultValue={user.phone} />
-      <Field label="Street address" name="street" maxLength={300} autoComplete="street-address" defaultValue={user.street} className="sm:col-span-2" />
-      <label className="text-sm font-semibold">City<select name="city" defaultValue={user.city || cities[0]} className={fieldClass}>{cities.map((c) => <option key={c}>{c}</option>)}</select></label>
-      <Field label="Delivery note" name="note" maxLength={500} defaultValue={user.note} />
+      <Field label="Shop name" name="shop_name" maxLength={150} autoComplete="organization" defaultValue={user.shop_name} />
+      <Field label="Shop owner name" name="shop_owner_name" maxLength={100} defaultValue={user.shop_owner_name} />
+      <Field label="Address" name="street" maxLength={300} autoComplete="street-address" defaultValue={user.street} className="sm:col-span-2" />
+      <Field label="Licence No. 1" name="licence_no_1" maxLength={80} defaultValue={user.licence_no_1} />
+      <Field label="Licence No. 2" name="licence_no_2" maxLength={80} defaultValue={user.licence_no_2} />
+      <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:col-span-2">
+        <ShopPhotoUpload label="Shop Licence Photo" name="licence_photo" defaultValue={user.licence_photo} />
+        <ShopPhotoUpload label="Shop Photo" name="shop_photo" defaultValue={user.shop_photo} />
+      </div>
+      <Field label="GST No." name="gst_number" maxLength={20} autoCapitalize="characters" defaultValue={user.gst_number} />
+      <label className="text-sm font-semibold text-pine-deep">City<select name="city" defaultValue={user.city || cities[0]} className={fieldClass}>{cities.map((c) => <option key={c}>{c}</option>)}</select></label>
+      <Field label="Delivery note" name="note" maxLength={500} defaultValue={user.note} className="sm:col-span-2" />
       <FormMessage result={result} className="sm:col-span-2" />
       <div className="flex flex-wrap gap-3 sm:col-span-2">
-        <button type="submit" disabled={pending} className={button.primary}>{pending ? "Saving…" : "Save Details"}</button>
-        <button type="button" onClick={leave} className={`${button.outline} h-12 px-6`}>Sign Out</button>
+        <button type="submit" disabled={pending} className={`${button.primary} w-full sm:w-auto`}>{pending ? "Saving…" : "Save Details"}</button>
+        {!hideSignOut && <button type="button" onClick={leave} className={`${button.outline} h-12 w-full px-6 sm:w-auto`}>Sign Out</button>}
       </div>
     </form>
   );

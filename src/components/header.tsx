@@ -575,7 +575,7 @@ function Search({
   );
 }
 
-const pageLink = "flex h-11 items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm font-semibold hover:bg-white/15 aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8 xl:px-4 xl:text-base";
+const pageLink = "flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-sm font-semibold hover:bg-white/15 aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8 xl:px-3.5 xl:text-base";
 
 function PageLinks({
   categories,
@@ -651,8 +651,13 @@ function PageLinks({
                 href={l.href}
                 onClick={closeMega}
                 aria-current={path === l.href ? "page" : undefined}
-                className={pageLink}
+                className={
+                  l.href === "/my-work"
+                    ? `${pageLink} bg-white/12 text-mint ring-1 ring-white/25 hover:bg-white/20`
+                    : pageLink
+                }
               >
+                {l.href === "/my-work" && <span className="size-1.5 rounded-full bg-amber" aria-hidden="true" />}
                 {l.name}
               </Link>
             )}

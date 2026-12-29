@@ -17,6 +17,25 @@ export async function findOrder(number: string, token: string | undefined, userI
 }
 
 export async function ordersOf(userId: string) {
-  return must(await db().from("orders").select("number, status, total, created_at, order_items(quantity)").eq("user_id", userId).order("created_at", { ascending: false }).limit(100)
-    .overrideTypes<(Pick<Order, "number" | "status" | "total" | "created_at"> & { order_items: { quantity: number }[] })[], { merge: false }>());
+  return must(
+    await db()
+      .from("orders")
+      .select("number, status, paid, total, created_at, city, street, order_items(product_id, slug, name, image, price, quantity)")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(100)
+      .overrideTypes<
+        (Pick<Order, "number" | "status" | "paid" | "total" | "created_at" | "city" | "street"> & {
+          order_items: {
+            product_id: string | null;
+            slug: string;
+            name: string;
+            image: string | null;
+            price: number;
+            quantity: number;
+          }[];
+        })[],
+        { merge: false }
+      >(),
+  );
 }

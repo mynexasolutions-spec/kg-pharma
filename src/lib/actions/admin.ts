@@ -3,13 +3,14 @@
 import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
 import { resources, settingsFields, type Values } from "../admin-resources";
-import { slugify } from "../format";
+import { digits, slugify } from "../format";
 import { getAllSettings, getRecord, imagesIn, parseFields } from "../server/admin";
 import { requireAdmin } from "../server/auth";
 import { db } from "../server/db";
 import { deleteFromImageKit, uploadToImageKit } from "../server/imagekit";
 import { CATALOG, CONTENT } from "../server/queries";
-import { orderStatuses, type Result, type StoredImage } from "../types";
+import * as v from "../server/validate";
+import { myWorkStatuses, orderStatuses, type Result, type StoredImage } from "../types";
 
 const id = z.uuid();
 const expire = (tag: "catalog" | "content" | null) => {
@@ -167,4 +168,126 @@ export async function setMessage(messageId: string, action: "done" | "reopen" | 
   if (error) return { error: "The message could not be updated." };
   expire(null);
   return { message: action === "delete" ? "Message deleted" : action === "done" ? "Marked as done" : "Moved back to new" };
+}
+
+export async function addCourierPartner(form: FormData): Promise<Result> {
+  await requireAdmin();
+  const { data, error } = v.readForm(form, {
+    name: z.string().trim().min(1, "Enter courier partner name.").max(100),
+    phone: z.union([z.literal(""), v.phone]),
+    tracking_url: z.string().trim().max(300).refine((s) => !s || /^https?:\/\//i.test(s), "Tracking URL must start with http:// or https://"),
+  });
+  if (error !== undefined) return { error };
+  const { error: failed } = await db().from("courier_partners").insert(data);
+  if (failed) {
+    return { error: failed.code === "23505" ? "That courier partner already exists." : "Could not add courier partner." };
+  }
+  expire(null);
+  return { message: `Added ${data.name}` };
+}
+
+export async function deleteCourierPartner(partnerId: string): Promise<Result> {
+  await requireAdmin();
+  const { error } = await db().from("courier_partners").delete().eq("id", id.parse(partnerId));
+  if (error) return { error: "Could not remove courier partner." };
+  expire(null);
+  return { message: "Courier partner removed" };
+}
+
+export async function addAdminMyWork(form: FormData): Promise<Result> {
+  await requireAdmin();
+  const { data, error } = v.readForm(form, {
+    name: v.name,
+    phone: v.phone,
+    address: z.string().trim().max(300),
+    medicine_note: z.string().trim().max(500),
+    courier_partner_id: z.string().trim(),
+    tracking_no: z.string().trim().max(100),
+    status: z.enum(myWorkStatuses),
+  });
+  if (error !== undefined) return { error };
+
+  let courierId: string | null = null;
+  let courierName = "";
+  if (data.courier_partner_id) {
+    const parsedId = id.safeParse(data.courier_partner_id);
+    if (!parsedId.success) return { error: "Choose a valid courier partner." };
+    const { data: partner } = await db().from("courier_partners").select("id, name").eq("id", parsedId.data).maybeSingle<{ id: string; name: string }>();
+    if (!partner) return { error: "Selected courier partner was not found." };
+    courierId = partner.id;
+    courierName = partner.name;
+  }
+
+  const approvedAt = data.status === "approved" || data.status === "dispatched" ? new Date().toISOString() : null;
+  const { error: failed } = await db().from("my_work_requests").insert({
+    name: data.name,
+    phone: data.phone,
+    phone_digits: digits(data.phone),
+    address: data.address,
+    medicine_note: data.medicine_note,
+    status: data.status,
+    courier_partner_id: courierId,
+    courier_name: courierName,
+    tracking_no: data.tracking_no,
+    approved_at: approvedAt,
+  });
+  if (failed) return { error: "Could not add entry." };
+  expire(null);
+  return { message: "Entry added" };
+}
+
+export async function updateMyWorkRequest(form: FormData): Promise<Result> {
+  await requireAdmin();
+  const { data, error } = v.readForm(form, {
+    id: id,
+    status: z.enum(myWorkStatuses),
+    courier_partner_id: z.string().trim(),
+    tracking_no: z.string().trim().max(100),
+    admin_note: z.string().trim().max(300),
+  });
+  if (error !== undefined) return { error };
+
+  let courierId: string | null = null;
+  let courierName = "";
+  if (data.courier_partner_id) {
+    const parsedId = id.safeParse(data.courier_partner_id);
+    if (!parsedId.success) return { error: "Choose a valid courier partner." };
+    const { data: partner } = await db().from("courier_partners").select("id, name").eq("id", parsedId.data).maybeSingle<{ id: string; name: string }>();
+    if (!partner) return { error: "Selected courier partner was not found." };
+    courierId = partner.id;
+    courierName = partner.name;
+  }
+
+  const patch: Record<string, unknown> = {
+    status: data.status,
+    courier_partner_id: courierId,
+    courier_name: courierName,
+    tracking_no: data.tracking_no,
+    admin_note: data.admin_note,
+  };
+  if (data.status === "approved" || data.status === "dispatched") {
+    patch.approved_at = new Date().toISOString();
+  }
+
+  const { error: failed } = await db().from("my_work_requests").update(patch).eq("id", data.id);
+  if (failed) return { error: "Could not update request." };
+  expire(null);
+  return {
+    message:
+      data.status === "approved"
+        ? "Approved & updated"
+        : data.status === "dispatched"
+          ? "Marked as dispatched"
+          : data.status === "rejected"
+            ? "Request rejected"
+            : "Request updated",
+  };
+}
+
+export async function deleteMyWorkRequest(requestId: string): Promise<Result> {
+  await requireAdmin();
+  const { error } = await db().from("my_work_requests").delete().eq("id", id.parse(requestId));
+  if (error) return { error: "Could not delete entry." };
+  expire(null);
+  return { message: "Entry removed" };
 }

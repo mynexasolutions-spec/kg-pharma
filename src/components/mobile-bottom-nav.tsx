@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useStore } from "@/lib/store";
 
-type TabId = "home" | "shop" | "wishlist" | "account";
+type TabId = "home" | "shop" | "my-work" | "wishlist" | "account";
 
 function TabIcon({ id, active }: { id: TabId; active: boolean }) {
   const strokeWidth = active ? 2.1 : 1.75;
@@ -21,6 +21,13 @@ function TabIcon({ id, active }: { id: TabId; active: boolean }) {
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4.5 9.5h15l-1.3 9.2a1.5 1.5 0 0 1-1.5 1.3H7.3a1.5 1.5 0 0 1-1.5-1.3L4.5 9.5Z" fill={active ? "currentColor" : "none"} fillOpacity={active ? 0.16 : 0} />
           <path d="M8.5 9.5V7a3.5 3.5 0 0 1 7 0v2.5M4.5 9.5h15l-1.3 9.2a1.5 1.5 0 0 1-1.5 1.3H7.3a1.5 1.5 0 0 1-1.5-1.3L4.5 9.5Z" />
+        </svg>
+      );
+    case "my-work":
+      return (
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Z" fill={active ? "currentColor" : "none"} fillOpacity={active ? 0.16 : 0} />
+          <path d="m3.5 7.5 8.5 4.5 8.5-4.5M12 12v9" />
         </svg>
       );
     case "wishlist":
@@ -58,6 +65,7 @@ export function MobileBottomNav() {
   const tabs: { id: TabId; label: string; href: string; active: boolean; badge?: number }[] = [
     { id: "home", label: "Home", href: "/", active: pathname === "/" },
     { id: "shop", label: "Shop", href: "/shop", active: isShop },
+    { id: "my-work", label: "My Work", href: "/my-work", active: pathname === "/my-work" },
     { id: "wishlist", label: "Wishlist", href: "/wishlist", active: pathname === "/wishlist", badge: wishlist.length },
     { id: "account", label: "Account", href: user ? "/account" : "/login", active: isAccount },
   ];
@@ -67,7 +75,7 @@ export function MobileBottomNav() {
       aria-label="Mobile bottom navigation"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-pine/10 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-14px_rgba(1,60,44,0.22)] backdrop-blur-lg md:hidden"
     >
-      <ul className="mx-auto grid h-16 max-w-md grid-cols-4 items-center gap-1 px-2">
+      <ul className="mx-auto grid h-16 max-w-md grid-cols-5 items-center gap-1 px-1.5">
         {tabs.map((tab) => (
           <li key={tab.id} className="h-full py-1.5">
             <Link
